@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Lock } from 'lucide-react';
 import { CardElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import { CheckoutIdentity } from '@/features/auth/CheckoutIdentity';
+import { identify, track, KLAVIYO_METRICS } from '@/features/klaviyo';
 import type { CartLine, SavedCard, StoreOrderStatus } from './types';
 import styles from './StorePaymentForm.module.css';
 
@@ -75,6 +76,22 @@ export default function StorePaymentForm({
   const [useNewCard, setUseNewCard] = useState(false);
 
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const startedCheckout = useRef(false);
+
+  // Once the buyer has a valid email, identify them to Klaviyo and record that
+  // checkout started, so the abandoned-checkout flow has a profile and a cart to
+  // act on. Started Checkout fires once; identify is safe to repeat.
+  useEffect(() => {
+    if (!emailValid) return;
+    identify(email.trim());
+    if (startedCheckout.current) return;
+    startedCheckout.current = true;
+    track(KLAVIYO_METRICS.startedCheckout, {
+      $value: totalCents / 100,
+      ItemCount: lines.reduce((sum, line) => sum + line.quantity, 0),
+      Items: lines,
+    });
+  }, [emailValid, email]);
 
   useEffect(() => {
     let active = true;

@@ -4,6 +4,7 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { findIndividualProduct } from './fashion';
 import { findMarketProduct } from '../marketplace/catalog';
 import { getGhostlinePass } from '../ghostline';
+import { track, KLAVIYO_METRICS } from '@/features/klaviyo';
 
 export const DEMO_BAG_KEY = 'wilderworld.demo-bag.v1';
 const CHANGE_EVENT = 'wilderworld:demo-bag';
@@ -60,7 +61,15 @@ export function useDemoBag() {
     count: items.reduce((sum, item) => sum + item.quantity, 0),
     subtotalCents: items.reduce((sum, item) => sum + resolveBagProduct(item)!.priceCents * item.quantity, 0),
     addItem(selection: BagSelection) {
-      if (!resolveBagProduct(selection)) return;
+      const product = resolveBagProduct(selection);
+      if (!product) return;
+      track(KLAVIYO_METRICS.addedToCart, {
+        ProductID: selection.productId,
+        VariantID: selection.colorwayId,
+        ProductName: product.name,
+        SKU: product.sku,
+        $value: product.priceCents / 100,
+      });
       const key = `${selection.productId}::${selection.colorwayId ?? 'original'}`;
       update(items => items.some(item => item.key === key)
         ? items.map(item => item.key === key ? { ...item, quantity: Math.min(99, item.quantity + 1) } : item)

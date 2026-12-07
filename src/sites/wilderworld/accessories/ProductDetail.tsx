@@ -12,6 +12,7 @@ import { ArrowLeft, ArrowUpRight, ShoppingBag, ChevronRight } from 'lucide-react
 import { individualStoreProducts } from './fashion';
 import { findMarketProduct } from '../marketplace/catalog';
 import { useDemoBag } from './useDemoBag';
+import { track, KLAVIYO_METRICS } from '@/features/klaviyo';
 import DemoBag from './DemoBag';
 import landing from '../Landing.module.css';
 import GameProductDetails, { ProductMaterialPicker } from '../marketplace/GameProductDetails';
@@ -45,6 +46,18 @@ export default function ProductDetail({ product, initialColor }: { product: Prod
     window.addEventListener('popstate', readColor);
     return () => window.removeEventListener('popstate', readColor);
   }, [product, defaultColor?.id]);
+  // Tell Klaviyo the product was viewed, for the browse-abandonment flow. Once
+  // per product, not per colour change.
+  useEffect(() => {
+    track(KLAVIYO_METRICS.viewedProduct, {
+      ProductID: product.id,
+      ProductName: clothingStyleName(product.id, product.name),
+      Brand: product.brand,
+      Categories: [product.categoryLabel],
+      $value: product.priceCents / 100,
+      URL: window.location.href,
+    });
+  }, [product.id]);
   const color = materialOptions.find(item => item.id === colorId) ?? defaultColor;
   const originalColor = marketProduct.sourceVariants?.find(item=>item.id===colorId)?.image===color?.image?product.colorways.find(item => item.id === colorId):undefined;
   const editorials = approvedProductEditorials(product.id,color?.id);

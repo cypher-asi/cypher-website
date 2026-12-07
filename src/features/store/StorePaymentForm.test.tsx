@@ -18,7 +18,19 @@ vi.mock('@/features/auth/CheckoutIdentity', () => ({
   ),
 }));
 
+vi.mock('@/features/klaviyo', () => ({
+  identify: vi.fn(),
+  track: vi.fn(),
+  KLAVIYO_METRICS: {
+    viewedProduct: 'Viewed Product',
+    addedToCart: 'Added to Cart',
+    startedCheckout: 'Started Checkout',
+    placedOrder: 'Placed Order',
+  },
+}));
+
 import StorePaymentForm from './StorePaymentForm';
+import { identify, track } from '@/features/klaviyo';
 
 const WALLET = '0x1234567890abcdef1234567890abcdef12345678';
 const SAVED = { id: 'pm_saved', brand: 'visa', last4: '3112', expMonth: 3, expYear: 2031 };
@@ -59,11 +71,32 @@ function fillEmail(value = 'buyer@example.com') {
 beforeEach(() => {
   stripeMock.createPaymentMethod.mockReset().mockResolvedValue({ paymentMethod: { id: 'pm_1' } });
   elementsMock.getElement.mockReturnValue({});
+  vi.mocked(identify).mockClear();
+  vi.mocked(track).mockClear();
 });
 
 afterEach(() => vi.restoreAllMocks());
 
 describe('StorePaymentForm', () => {
+  it('identifies the buyer and records Started Checkout once the email is valid', async () => {
+    mockFetch({ cards: [] });
+    renderForm();
+    await waitFor(() => expect(screen.getByPlaceholderText('you@example.com')).not.toBeDisabled());
+
+    fillEmail('buyer@example.com');
+    await waitFor(() => expect(identify).toHaveBeenCalledWith('buyer@example.com'));
+    expect(track).toHaveBeenCalledWith('Started Checkout', expect.objectContaining({
+      $value: 5,
+      ItemCount: 2,
+      Items: LINES,
+    }));
+
+    // Started Checkout fires once per checkout, not on every keystroke.
+    fillEmail('buyer2@example.com');
+    await waitFor(() => expect(identify).toHaveBeenCalledWith('buyer2@example.com'));
+    expect(vi.mocked(track).mock.calls.filter(([name]) => name === 'Started Checkout')).toHaveLength(1);
+  });
+
   it('tells the buyer the payment options are loading, and stops once they arrive', async () => {
     global.fetch = vi.fn(() => new Promise(() => {})) as unknown as typeof fetch; // never settles
     renderForm();

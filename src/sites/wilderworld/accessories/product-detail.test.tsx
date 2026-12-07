@@ -7,10 +7,22 @@ import DemoBag from './DemoBag';
 import { findIndividualProduct } from './fashion';
 import { formatUsd } from './pricing';
 import { DEMO_BAG_KEY, parseDemoBag, resolveBagProduct, useDemoBag } from './useDemoBag';
+import { track } from '@/features/klaviyo';
 
 vi.mock('next/image', () => ({ default: ({ src, alt }: { src: string; alt: string }) => createElement('img', { src, alt }) }));
 
-beforeEach(() => { localStorage.clear(); window.history.replaceState(null, '', '/store/JCKT_001'); });
+vi.mock('@/features/klaviyo', () => ({
+  track: vi.fn(),
+  identify: vi.fn(),
+  KLAVIYO_METRICS: {
+    viewedProduct: 'Viewed Product',
+    addedToCart: 'Added to Cart',
+    startedCheckout: 'Started Checkout',
+    placedOrder: 'Placed Order',
+  },
+}));
+
+beforeEach(() => { localStorage.clear(); window.history.replaceState(null, '', '/store/JCKT_001'); vi.mocked(track).mockClear(); });
 
 describe('individual accessory shopping preview', () => {
   it('renders the requested finish in the first response before hydration', () => {
@@ -118,6 +130,27 @@ describe('individual accessory shopping preview', () => {
     expect(parseDemoBag('{broken')).toEqual([]);
     expect(parseDemoBag(JSON.stringify([{ productId: 'XTRA_005', quantity: 1 }, { productId: 'JCKT_001', colorwayId: 'CONCEPT-EYWR_001-01', quantity: 2 }, { productId: 'ghostline', quantity: -1 }]))).toEqual([]);
   });
+  it('records a Viewed Product event on render, for the browse-abandonment flow', () => {
+    const product = findIndividualProduct('JCKT_001')!;
+    render(<ProductDetail product={product} />);
+    expect(track).toHaveBeenCalledWith('Viewed Product', expect.objectContaining({
+      ProductID: product.id,
+      Brand: product.brand,
+      $value: product.priceCents / 100,
+    }));
+  });
+
+  it('records an Added to Cart event when an item is added', () => {
+    const product = findIndividualProduct('JCKT_001')!;
+    const { result } = renderHook(useDemoBag);
+    act(() => result.current.addItem({ productId: product.id, colorwayId: product.colorways[0].id }));
+    expect(track).toHaveBeenCalledWith('Added to Cart', expect.objectContaining({
+      ProductID: product.id,
+      VariantID: product.colorways[0].id,
+      $value: product.priceCents / 100,
+    }));
+  });
+
   it('resolves completed material selections to their reviewed photograph without relabeling the original',()=>{
     const product=findIndividualProduct('BTWR_001_A')!;
     const completed={productId:product.id,colorwayId:'MAT-BTWR_001_A-oxide',quantity:1};
