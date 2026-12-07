@@ -1,0 +1,131 @@
+/**
+ * Klaviyo onsite integration for the Wilder World store.
+ *
+ * Drives the store's event-triggered email flows (Viewed Product, Added to
+ * Cart, Started Checkout, Placed Order) by sending onsite events to Klaviyo and
+ * identifying the shopper by email. It is separate from the analytics boundary,
+ * which is for product analytics: Klaviyo needs its own identify step and exact
+ * metric names, and runs alongside any analytics provider rather than in place
+ * of it.
+ *
+ * The onsite object is an array-backed queue before klaviyo.js loads and a full
+ * object after. Every call goes through `push(['method', ...args])`, which both
+ * states accept, so an event fired before the script has loaded is replayed once
+ * it does.
+ *
+ * Privacy: honours Do Not Track, Global Privacy Control, and the site's
+ * analytics opt-out. When tracking is not allowed the script is never loaded and
+ * every call is a no-op. Every method is wrapped so analytics can never crash
+ * the page.
+ */
+
+/**
+ * The exact Klaviyo metric names the store's flows trigger on. They must match
+ * the flow triggers in Klaviyo, so they live here once rather than as literals
+ * at each call site.
+ */
+export const KLAVIYO_METRICS = {
+  viewedProduct: 'Viewed Product',
+  addedToCart: 'Added to Cart',
+  startedCheckout: 'Started Checkout',
+  placedOrder: 'Placed Order',
+} as const;
+
+// Read inside a function so Next inlines the NEXT_PUBLIC_ value into the client
+// bundle (a static member access, never a dynamic lookup), and so tests can set
+// it per case.
+const publicKey = (): string | undefined =>
+  process.env.NEXT_PUBLIC_KLAVIYO_PUBLIC_KEY;
+
+// The same opt-out the rest of the site's tracking honours.
+const OPT_OUT_KEY = 'cypher-analytics-opt-out';
+
+type KlaviyoQueue = { push: (args: unknown[]) => void };
+
+declare global {
+  interface Window {
+    klaviyo?: KlaviyoQueue;
+  }
+}
+
+/** True when the browser signals Do Not Track or Global Privacy Control. */
+function browserSignalsDNT(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
+  return nav.doNotTrack === '1' || nav.globalPrivacyControl === true;
+}
+
+/** True when the visitor has opted out via the site's analytics toggle. */
+function isOptedOut(): boolean {
+  try {
+    return localStorage.getItem(OPT_OUT_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+/** Whether onsite tracking may run at all: a key is set and consent allows it. */
+function trackingAllowed(): boolean {
+  return Boolean(publicKey()) && !browserSignalsDNT() && !isOptedOut();
+}
+
+let initialized = false;
+
+/**
+ * Load klaviyo.js once, for a visitor who allows tracking on a site that has a
+ * key. Safe to call on every mount: it does nothing after the first load, in a
+ * server render, without a key, or when the visitor has opted out.
+ */
+export function initKlaviyo(): void {
+  if (typeof window === 'undefined') return;
+  if (initialized) return;
+  if (!trackingAllowed()) return;
+
+  try {
+    // Seed the queue so events fired before the script loads are not lost.
+    window.klaviyo = window.klaviyo ?? ([] as unknown as KlaviyoQueue);
+
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://static.klaviyo.com/onsite/js/${publicKey()}/klaviyo.js`;
+    document.head.appendChild(script);
+
+    initialized = true;
+  } catch {
+    // Never let analytics break the page.
+  }
+}
+
+/** Queue a call for Klaviyo, working both before and after the script loads. */
+function enqueue(args: unknown[]): void {
+  if (typeof window === 'undefined') return;
+  if (!trackingAllowed()) return;
+
+  try {
+    window.klaviyo = window.klaviyo ?? ([] as unknown as KlaviyoQueue);
+    window.klaviyo.push(args);
+  } catch {
+    // Never let analytics break the page.
+  }
+}
+
+/**
+ * Attach the visitor's identity to their onsite activity, by email. Klaviyo only
+ * records events once it knows the profile, so identify before the first event
+ * that must reach a flow. The store has the email at checkout.
+ */
+export function identify(
+  email: string,
+  properties: Record<string, unknown> = {}
+): void {
+  if (!email) return;
+  enqueue(['identify', { email, ...properties }]);
+}
+
+/** Record an onsite event (a Klaviyo metric) for the current profile. */
+export function track(
+  metric: string,
+  properties: Record<string, unknown> = {}
+): void {
+  enqueue(['track', metric, properties]);
+}

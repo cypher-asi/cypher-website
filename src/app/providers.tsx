@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { CompanyKey } from '@/lib/companies/types';
 import { pageview, setAnalyticsProvider } from '@/features/analytics';
 import { createMixpanelProvider } from '@/features/analytics/mixpanel';
+import { initKlaviyo } from '@/features/klaviyo';
 import { AuthProvider } from '@/features/auth/AuthProvider';
 
 function createQueryClient(): QueryClient {
@@ -40,6 +41,13 @@ export function Providers({
   useEffect(() => {
     const provider = createMixpanelProvider(company);
     if (provider) setAnalyticsProvider(provider);
+  }, [company]);
+
+  // Load Klaviyo onsite for the Wilder World store, so its email flows (viewed
+  // product, added to cart, started checkout, placed order) receive events.
+  // No-op without a key or when the visitor has opted out.
+  useEffect(() => {
+    if (company === 'wilderworld') initKlaviyo();
   }, [company]);
 
   // Fire a pageview on first load and on each client-side navigation.
