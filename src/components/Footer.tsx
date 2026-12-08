@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { scrollToSection } from './scrollToSection';
+import { NewsletterSignup } from './NewsletterSignup';
 import type { CompanyKey, FooterConfig } from '@/lib/companies/types';
 import styles from './Footer.module.css';
 
@@ -40,6 +41,7 @@ export function Footer({
     wordmarkAlt,
     wordmarkText,
     cta,
+    newsletter,
     parentCompany,
   } = footer;
   const hasSocial = Boolean(social.x || social.github);
@@ -71,6 +73,10 @@ export function Footer({
               <ArrowUpRight size={16} />
             </a>
           </div>
+        )}
+
+        {newsletter && (
+          <NewsletterSignup heading={newsletter.heading} subtext={newsletter.subtext} />
         )}
 
         {columns.length > 0 && (

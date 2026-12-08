@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const KEY = 'NEXT_PUBLIC_KLAVIYO_PUBLIC_KEY';
+const LIST = 'NEXT_PUBLIC_KLAVIYO_NEWSLETTER_LIST_ID';
 const original = process.env[KEY];
+const originalList = process.env[LIST];
 
 function klaviyoScripts() {
   return document.querySelectorAll('script[src*="klaviyo"]');
@@ -30,6 +32,9 @@ beforeEach(() => {
 afterEach(() => {
   if (original === undefined) delete process.env[KEY];
   else process.env[KEY] = original;
+  if (originalList === undefined) delete process.env[LIST];
+  else process.env[LIST] = originalList;
+  vi.unstubAllGlobals();
 });
 
 describe('initKlaviyo', () => {
@@ -120,6 +125,88 @@ describe('track and identify', () => {
     k.track('Viewed Product');
 
     expect(queue()).toBeUndefined();
+  });
+});
+
+describe('newsletter signup', () => {
+  const fetchMock = vi.fn();
+
+  beforeEach(() => {
+    fetchMock.mockReset().mockResolvedValue({ ok: true, status: 202 });
+    vi.stubGlobal('fetch', fetchMock);
+  });
+
+  it('is enabled only when both the key and the list are configured', async () => {
+    process.env[KEY] = 'TESTKEY';
+    delete process.env[LIST];
+    let k = await import('./index');
+    expect(k.newsletterEnabled()).toBe(false);
+
+    vi.resetModules();
+    process.env[LIST] = 'Ti3fqb';
+    k = await import('./index');
+    expect(k.newsletterEnabled()).toBe(true);
+  });
+
+  it('subscribes the email to the list with marketing consent via the public key', async () => {
+    process.env[KEY] = 'TESTKEY';
+    process.env[LIST] = 'Ti3fqb';
+    const k = await import('./index');
+
+    const ok = await k.subscribeToNewsletter('fan@example.com');
+
+    expect(ok).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, options] = fetchMock.mock.calls[0];
+    expect(url).toBe('https://a.klaviyo.com/client/subscriptions?company_id=TESTKEY');
+    expect(options.headers.revision).toBe('2026-10-15');
+    const body = JSON.parse(options.body);
+    expect(body.data.type).toBe('subscription');
+    expect(body.data.attributes.profile.data.attributes.email).toBe('fan@example.com');
+    expect(body.data.attributes.profile.data.attributes.subscriptions.email.marketing.consent).toBe('SUBSCRIBED');
+    expect(body.data.relationships.list.data).toEqual({ type: 'list', id: 'Ti3fqb' });
+  });
+
+  it('still subscribes when Do Not Track is on, as an explicit opt-in', async () => {
+    process.env[KEY] = 'TESTKEY';
+    process.env[LIST] = 'Ti3fqb';
+    Object.defineProperty(window.navigator, 'doNotTrack', { value: '1', configurable: true });
+    const k = await import('./index');
+
+    const ok = await k.subscribeToNewsletter('fan@example.com');
+
+    expect(ok).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('does nothing without a list configured', async () => {
+    process.env[KEY] = 'TESTKEY';
+    delete process.env[LIST];
+    const k = await import('./index');
+
+    expect(await k.subscribeToNewsletter('fan@example.com')).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('does nothing without an email', async () => {
+    process.env[KEY] = 'TESTKEY';
+    process.env[LIST] = 'Ti3fqb';
+    const k = await import('./index');
+
+    expect(await k.subscribeToNewsletter('')).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('returns false on a rejected response and when the request throws', async () => {
+    process.env[KEY] = 'TESTKEY';
+    process.env[LIST] = 'Ti3fqb';
+    const k = await import('./index');
+
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 400 });
+    expect(await k.subscribeToNewsletter('fan@example.com')).toBe(false);
+
+    fetchMock.mockRejectedValueOnce(new Error('offline'));
+    expect(await k.subscribeToNewsletter('fan@example.com')).toBe(false);
   });
 });
 

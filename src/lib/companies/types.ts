@@ -74,6 +74,12 @@ export interface FooterParentCompany {
   href: string;
 }
 
+/** Optional footer newsletter signup (the email list behind it is set via env). */
+export interface FooterNewsletter {
+  heading: string;
+  subtext?: string;
+}
+
 export interface FooterConfig {
   columns: FooterColumn[];
   social: FooterSocial;
@@ -85,6 +91,8 @@ export interface FooterConfig {
   wordmarkText?: string;
   /** Optional pre-footer call-to-action band. */
   cta?: FooterCta;
+  /** Optional newsletter signup, shown above the footer columns. */
+  newsletter?: FooterNewsletter;
   /** Optional parent-company colophon (e.g. "A Cypher Company"). */
   parentCompany?: FooterParentCompany;
 }

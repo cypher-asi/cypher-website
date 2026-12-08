@@ -1,5 +1,5 @@
 import 'server-only';
-import { KLAVIYO_METRICS } from '.';
+import { KLAVIYO_METRICS, KLAVIYO_REVISION } from '.';
 
 /**
  * Server-side Klaviyo events for the store.
@@ -16,8 +16,6 @@ import { KLAVIYO_METRICS } from '.';
  * fail because an email event could not be sent.
  */
 
-// The JSON:API revision this payload shape is written against.
-const KLAVIYO_REVISION = '2026-10-15';
 const EVENTS_ENDPOINT = 'https://a.klaviyo.com/api/events';
 
 // Read inside a function so it is resolved per call (and per test), never captured

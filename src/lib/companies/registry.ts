@@ -220,6 +220,10 @@ const wilderFooter: FooterConfig = {
     heading: 'A New Dimension of Reality',
     button: { label: 'Early Access', href: WILDER_EARLY_ACCESS_URL, external: true },
   },
+  newsletter: {
+    heading: 'Join the Wilder World list',
+    subtext: 'New drops, game news and early access, straight to your inbox.',
+  },
   parentCompany: CYPHER_PARENT,
   columns: [
     {
