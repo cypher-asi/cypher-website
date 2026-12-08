@@ -23,6 +23,11 @@ vi.mock('./orders', () => ordersMock);
 const deliverMock = vi.hoisted(() => ({ deliverStoreOrder: vi.fn() }));
 vi.mock('./deliver', () => deliverMock);
 
+// The Placed Order email event is its own unit (klaviyo/server.test.ts); mock it
+// here to assert the charge flow fires it once, with the paid order's details.
+const klaviyoMock = vi.hoisted(() => ({ recordPlacedOrder: vi.fn() }));
+vi.mock('@/features/klaviyo/server', () => klaviyoMock);
+
 // Keep the real config readers and error class; only the price resolver is mocked,
 // because its own gate/validation is covered in config.test.ts and here we are
 // testing the flow's orchestration.
@@ -51,6 +56,7 @@ beforeEach(() => {
   customerMock.resolveCustomerForSavedCard.mockReset().mockResolvedValue('cus_saved');
   ordersMock.recordStoreOrder.mockReset().mockResolvedValue(undefined);
   deliverMock.deliverStoreOrder.mockReset().mockResolvedValue({ status: 'delivered', units: [] });
+  klaviyoMock.recordPlacedOrder.mockReset().mockResolvedValue(true);
   // Default: every line resolves to a $50 approved price, keyed by product + variant.
   configMock.resolveProductPurchase
     .mockReset()
@@ -187,6 +193,33 @@ describe('processStoreCheckout (bag charge)', () => {
     expect(stripeMock.paymentIntents.create).not.toHaveBeenCalled();
   });
 
+  it('fires a Placed Order email event once, keyed on the payment intent, for a paid order', async () => {
+    configMock.resolveProductPurchase.mockImplementation((productId: string, variantId: string) => ({
+      productId,
+      variantId,
+      name: 'X',
+      priceCents: productId === 'jckt-1' ? 5000 : 2500,
+    }));
+    stripeMock.paymentIntents.create.mockResolvedValueOnce({ id: 'pi_7', status: 'succeeded' });
+    const lines = [
+      { productId: 'jckt-1', variantId: 'red', quantity: 2 }, // 2 x 5000 = 10000
+      { productId: 'cap-1', variantId: 'blue', quantity: 1 }, // 1 x 2500 = 2500
+    ];
+
+    await processStoreCheckout({ ...INPUT, lines });
+
+    expect(klaviyoMock.recordPlacedOrder).toHaveBeenCalledTimes(1);
+    expect(klaviyoMock.recordPlacedOrder).toHaveBeenCalledWith({
+      email: 'buyer@example.com',
+      orderId: 'pi_7', // the payment intent id dedupes the event
+      totalCents: 12500,
+      lines: [
+        { productId: 'jckt-1', variantId: 'red', quantity: 2, priceCents: 5000 },
+        { productId: 'cap-1', variantId: 'blue', quantity: 1, priceCents: 2500 },
+      ],
+    });
+  });
+
   it('surfaces a non-succeeded payment and records nothing', async () => {
     stripeMock.paymentIntents.create.mockResolvedValueOnce({
       id: 'pi_1',
@@ -199,6 +232,8 @@ describe('processStoreCheckout (bag charge)', () => {
       message: 'Your card was declined.',
     });
     expect(ordersMock.recordStoreOrder).not.toHaveBeenCalled();
+    // No charge, so no Placed Order event either.
+    expect(klaviyoMock.recordPlacedOrder).not.toHaveBeenCalled();
   });
 
   it('keys idempotency on the exact bag: same bag repeats the key, a different bag changes it', async () => {

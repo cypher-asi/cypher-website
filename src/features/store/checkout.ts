@@ -5,6 +5,7 @@ import { resolveStripeCustomer, resolveCustomerForSavedCard } from './customer';
 import { resolveProductPurchase, StoreCheckoutError } from './config';
 import { recordStoreOrder, type RecordStoreOrderInput, type StoreOrderStatus } from './orders';
 import { deliverStoreOrder } from './deliver';
+import { recordPlacedOrder } from '@/features/klaviyo/server';
 import type { CartLine } from './types';
 
 /** The largest quantity of one line we accept, matching the bag's own cap. */
@@ -177,6 +178,17 @@ export async function processStoreCheckout(input: CheckoutInput): Promise<Checko
     walletAddress,
     status: 'paid',
     details: { lines: pricedLines },
+  });
+
+  // Tell Klaviyo the order was placed, for the post-order and winback email flows.
+  // Keyed on the payment intent id so a resend records it once. recordPlacedOrder
+  // never throws and is a no-op until Klaviyo is configured, so it cannot fail or
+  // delay a purchase the buyer has already paid for beyond one quick request.
+  await recordPlacedOrder({
+    email,
+    orderId: paymentIntent.id,
+    totalCents,
+    lines: pricedLines,
   });
 
   // Paid. Deliver synchronously, per unit (mirrors the vehicle flow). deliverStoreOrder
