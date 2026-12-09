@@ -44,6 +44,13 @@ describe('recordPlacedOrder', () => {
     expect(options.headers['content-type']).toBe('application/vnd.api+json');
   });
 
+  it('passes an abort signal so a slow send cannot hang a paid checkout', async () => {
+    await recordPlacedOrder(ORDER);
+
+    const options = fetchMock.mock.calls[0][1];
+    expect(options.signal).toBeInstanceOf(AbortSignal);
+  });
+
   it('sends the metric, buyer profile, revenue value and idempotency key', async () => {
     await recordPlacedOrder(ORDER);
 

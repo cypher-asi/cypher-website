@@ -18,6 +18,12 @@ import { KLAVIYO_METRICS, KLAVIYO_REVISION } from '.';
 
 const EVENTS_ENDPOINT = 'https://a.klaviyo.com/api/events';
 
+// The most a paid checkout will wait on this call. It is awaited so a frozen
+// serverless function cannot drop the event, but a slow or unreachable Klaviyo
+// must never hold up a purchase that is already charged and recorded, so the
+// request is aborted past this and the event is dropped instead.
+const SEND_TIMEOUT_MS = 4000;
+
 // Read inside a function so it is resolved per call (and per test), never captured
 // at module load. This is the PRIVATE key, server-only, distinct from the public
 // onsite key the client uses.
@@ -54,6 +60,11 @@ export async function recordPlacedOrder(input: {
   // Not configured yet, or no buyer email to attribute to: nothing to send.
   if (!key || !input.email) return false;
 
+  // Abort a slow send so it cannot delay the purchase. An abort rejects the
+  // fetch, which the catch below turns into a dropped event, never a throw.
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), SEND_TIMEOUT_MS);
+
   // Everything that could conceivably throw stays inside the try, so a paid
   // purchase can never fail because of how this event was built or sent.
   try {
@@ -89,6 +100,7 @@ export async function recordPlacedOrder(input: {
         accept: 'application/vnd.api+json',
       },
       body: JSON.stringify(body),
+      signal: controller.signal,
     });
     if (!res.ok) {
       console.error(`[klaviyo] Placed Order event rejected: ${res.status}`);
@@ -98,5 +110,7 @@ export async function recordPlacedOrder(input: {
   } catch (err) {
     console.error('[klaviyo] Placed Order event failed to send:', err);
     return false;
+  } finally {
+    clearTimeout(timeout);
   }
 }
