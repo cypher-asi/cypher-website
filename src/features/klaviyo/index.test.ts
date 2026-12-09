@@ -10,7 +10,8 @@ function klaviyoScripts() {
 }
 
 function queue(): unknown[] | undefined {
-  return (window as { klaviyo?: unknown[] }).klaviyo;
+  // The real onsite queue klaviyo.js drains; window.klaviyo is a proxy onto it.
+  return (window as { _klOnsite?: unknown[] })._klOnsite;
 }
 
 beforeEach(() => {
@@ -18,6 +19,7 @@ beforeEach(() => {
   vi.resetModules();
   for (const s of klaviyoScripts()) s.remove();
   delete (window as { klaviyo?: unknown }).klaviyo;
+  delete (window as { _klOnsite?: unknown })._klOnsite;
   try {
     localStorage.clear();
   } catch {

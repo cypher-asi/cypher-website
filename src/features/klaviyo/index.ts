@@ -53,6 +53,54 @@ type KlaviyoQueue = { push: (args: unknown[]) => void };
 declare global {
   interface Window {
     klaviyo?: KlaviyoQueue;
+    // Klaviyo's real onsite queue. klaviyo.js drains this; window.klaviyo is a
+    // proxy whose calls forward into it.
+    _klOnsite?: unknown[];
+  }
+}
+
+/**
+ * Install Klaviyo's onsite queue the way its official snippet does.
+ *
+ * The queue klaviyo.js actually drains is `window._klOnsite`; `window.klaviyo` is
+ * a proxy whose calls forward into it. Seeding `window.klaviyo` as a bare array
+ * instead (what this used to do) left every event in an array klaviyo.js never
+ * reads and, being truthy, stopped klaviyo.js installing its own handler, so
+ * nothing was ever sent. Only runs when there is no `window.klaviyo` yet, the same
+ * guard the official snippet uses.
+ */
+function ensureKlaviyoQueue(): void {
+  if (window.klaviyo) return;
+
+  const queue: unknown[] = (window._klOnsite ??= []);
+
+  try {
+    window.klaviyo = new Proxy({} as KlaviyoQueue, {
+      get(_target, method: string | symbol) {
+        if (method === 'push') {
+          return (...args: unknown[]) => queue.push(...args);
+        }
+        return (...args: unknown[]) => {
+          const callback =
+            typeof args.at(-1) === 'function'
+              ? (args.pop() as (result: unknown) => void)
+              : undefined;
+          return new Promise((resolve) => {
+            queue.push([
+              method,
+              ...args,
+              (result: unknown) => {
+                callback?.(result);
+                resolve(result);
+              },
+            ]);
+          });
+        };
+      },
+    });
+  } catch {
+    // No Proxy support (a very old browser): push straight to the queue.
+    window.klaviyo = { push: (args: unknown[]) => queue.push(args) };
   }
 }
 
@@ -90,8 +138,9 @@ export function initKlaviyo(): void {
   if (!trackingAllowed()) return;
 
   try {
-    // Seed the queue so events fired before the script loads are not lost.
-    window.klaviyo = window.klaviyo ?? ([] as unknown as KlaviyoQueue);
+    // Set up the onsite queue so events fired before klaviyo.js loads are queued
+    // for it to drain, then load the script.
+    ensureKlaviyoQueue();
 
     const script = document.createElement('script');
     script.async = true;
@@ -110,8 +159,8 @@ function enqueue(args: unknown[]): void {
   if (!trackingAllowed()) return;
 
   try {
-    window.klaviyo = window.klaviyo ?? ([] as unknown as KlaviyoQueue);
-    window.klaviyo.push(args);
+    ensureKlaviyoQueue();
+    window.klaviyo?.push(args);
   } catch {
     // Never let analytics break the page.
   }
