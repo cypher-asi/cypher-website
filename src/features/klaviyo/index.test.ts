@@ -145,14 +145,14 @@ describe('newsletter signup', () => {
     expect(k.newsletterEnabled()).toBe(false);
 
     vi.resetModules();
-    process.env[LIST] = 'Ti3fqb';
+    process.env[LIST] = 'TEST_LIST_ID';
     k = await import('./index');
     expect(k.newsletterEnabled()).toBe(true);
   });
 
   it('subscribes the email to the list with marketing consent via the public key', async () => {
     process.env[KEY] = 'TESTKEY';
-    process.env[LIST] = 'Ti3fqb';
+    process.env[LIST] = 'TEST_LIST_ID';
     const k = await import('./index');
 
     const ok = await k.subscribeToNewsletter('fan@example.com');
@@ -166,12 +166,12 @@ describe('newsletter signup', () => {
     expect(body.data.type).toBe('subscription');
     expect(body.data.attributes.profile.data.attributes.email).toBe('fan@example.com');
     expect(body.data.attributes.profile.data.attributes.subscriptions.email.marketing.consent).toBe('SUBSCRIBED');
-    expect(body.data.relationships.list.data).toEqual({ type: 'list', id: 'Ti3fqb' });
+    expect(body.data.relationships.list.data).toEqual({ type: 'list', id: 'TEST_LIST_ID' });
   });
 
   it('still subscribes when Do Not Track is on, as an explicit opt-in', async () => {
     process.env[KEY] = 'TESTKEY';
-    process.env[LIST] = 'Ti3fqb';
+    process.env[LIST] = 'TEST_LIST_ID';
     Object.defineProperty(window.navigator, 'doNotTrack', { value: '1', configurable: true });
     const k = await import('./index');
 
@@ -192,7 +192,7 @@ describe('newsletter signup', () => {
 
   it('does nothing without an email', async () => {
     process.env[KEY] = 'TESTKEY';
-    process.env[LIST] = 'Ti3fqb';
+    process.env[LIST] = 'TEST_LIST_ID';
     const k = await import('./index');
 
     expect(await k.subscribeToNewsletter('')).toBe(false);
@@ -201,7 +201,7 @@ describe('newsletter signup', () => {
 
   it('returns false on a rejected response and when the request throws', async () => {
     process.env[KEY] = 'TESTKEY';
-    process.env[LIST] = 'Ti3fqb';
+    process.env[LIST] = 'TEST_LIST_ID';
     const k = await import('./index');
 
     fetchMock.mockResolvedValueOnce({ ok: false, status: 400 });
