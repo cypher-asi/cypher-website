@@ -9,7 +9,7 @@ import { MarketplaceProduct } from './MarketplaceProduct';
 import { individualStoreProducts } from '../accessories/fashion';
 import { registryProducts } from '../collections/store-registry';
 vi.mock('next/navigation',()=>({useRouter:()=>({push:vi.fn()}),usePathname:()=>window.location.pathname}));
-beforeEach(()=>{localStorage.clear();window.history.replaceState(null,'','/store/browse');});
+beforeEach(()=>{vi.stubEnv('NEXT_PUBLIC_WOKELEY_PREVIEW','0');localStorage.clear();window.history.replaceState(null,'','/store/browse');});
 describe('unified market catalog',()=>{
  it('preserves every curated clothing identity and its original 1440 concepts inside nine concepts per product',()=>{
    const originalIds=new Set(individualStoreProducts.map(p=>p.id));

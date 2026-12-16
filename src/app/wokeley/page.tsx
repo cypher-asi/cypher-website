@@ -4,10 +4,10 @@ import VibeshiftProduct from '@/sites/wilderworld/marketplace/wokeley/VibeshiftP
 
 export const metadata: Metadata = {
   title: 'WOKELEY VIBESHIFT',
-  robots: { index: false, follow: false },
 };
 
 export default function WokeleyPage() {
-  if (process.env.NEXT_PUBLIC_WOKELEY_PREVIEW !== '1') notFound();
+  // Live by default; NEXT_PUBLIC_WOKELEY_PREVIEW=0 hides the drop alongside the home hero.
+  if (process.env.NEXT_PUBLIC_WOKELEY_PREVIEW === '0') notFound();
   return <VibeshiftProduct />;
 }

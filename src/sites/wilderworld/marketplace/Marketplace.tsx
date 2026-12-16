@@ -24,7 +24,8 @@ import { useCatalogLimit } from './useCatalogLimit';
 export function MarketplaceHome() {
   return <main className={styles.page}>
     <MarketHeader />
-    {process.env.NEXT_PUBLIC_WOKELEY_PREVIEW === '1' ? <VibeshiftHero /> : <StoreDiscovery />}
+    {/* The drop hero is live by default; set NEXT_PUBLIC_WOKELEY_PREVIEW=0 to show the standard discovery instead (e.g. when the drop ends). */}
+    {process.env.NEXT_PUBLIC_WOKELEY_PREVIEW === '0' ? <StoreDiscovery /> : <VibeshiftHero />}
     <HomeProductCatalog />
   </main>;
 }
