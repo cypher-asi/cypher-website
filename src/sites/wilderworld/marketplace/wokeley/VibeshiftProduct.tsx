@@ -1,13 +1,24 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight, Bookmark, Check, ChevronDown, ChevronRight, Maximize2, Minimize2, X } from 'lucide-react';
 import { Film, Edition, media } from './VibeshiftHero';
 import { bindDropGallery } from './drop-gallery';
+import BagCheckout from '../../accessories/BagCheckout';
+import { completionCopy } from '../../accessories/completion-copy';
+import { formatUsd } from '../../accessories/pricing';
+import type { CartLine, StoreOrderStatus } from '@/features/store/types';
 import product from '../../accessories/ProductDetail.module.css';
 import item from '../GameProductDetails.module.css';
 import styles from './VibeshiftProduct.module.css';
+
+// The one on-chain edition this drop sells. Price and editionId resolve server-side
+// from the drop layer / catalogue-ids.json, keyed by these same ids.
+const PRODUCT_ID = 'EYWR_016';
+const VARIANT_ID = 'MAT-EYWR_016-sand';
+const PRICE_CENTS = 900;
+const CHECKOUT_LINES: CartLine[] = [{ productId: PRODUCT_ID, variantId: VARIANT_ID, quantity: 1 }];
 
 const editorials = [
   ['blue-hour', 'A Wilder wearing the sand goggles under blue light, with palms reflected in the visor'],
@@ -28,7 +39,7 @@ function EditorialStrip() {
   </section>;
 }
 
-function PreviewDetails() {
+function PreviewDetails({ onBuy, soldOut }: { onBuy: () => void; soldOut: boolean }) {
   return <section className={product.info} aria-label="Product information">
     <p className={`${product.eyebrow} ${styles.eyebrow}`}>
       <img className={styles.brand} src={media + "/wokeley.svg"} alt="WOKELEY" width="1920" height="300"/>
@@ -45,8 +56,9 @@ function PreviewDetails() {
       </div>
     </section>
     <Edition product/>
-    <button className={`sci-btn sci-btn-primary ${product.addButton}`} type="button" data-buy aria-controls="drop-availability">
-      Buy <ArrowUpRight size={17} strokeWidth={2.2} aria-hidden/>
+    <p className={styles.price}><strong>{formatUsd(PRICE_CENTS)}</strong> <span>USD</span></p>
+    <button className={`sci-btn sci-btn-primary ${product.addButton}`} type="button" data-buy onClick={onBuy} disabled={soldOut}>
+      {soldOut ? 'Sold out' : <>Buy <ArrowUpRight size={17} strokeWidth={2.2} aria-hidden/></>}
     </button>
     <section className={`${item.details} ${styles.disclosures}`} aria-label="Wilder World item details">
       <details className={item.disclosure}>
@@ -77,10 +89,49 @@ function PreviewDetails() {
   </section>;
 }
 
+// Checkout for the single drop edition. Reuses the store's proven BagCheckout
+// (sign-in + wallet + card -> settlePurchase mint), presented in an overlay on the
+// drop page. The completion state reflects the real delivery outcome (a paid order
+// can come back undelivered or refunded), reusing the store's own outcome copy.
+function VibeshiftCheckout({ delivery, onDelivered, onClose }: {
+  delivery: StoreOrderStatus | null;
+  onDelivered: (d: StoreOrderStatus) => void;
+  onClose: () => void;
+}) {
+  const copy = delivery ? completionCopy(delivery, 1) : null;
+  return <div className={styles.checkoutOverlay} role="dialog" aria-modal="true" aria-label="Buy VIBESHIFT">
+    <div className={styles.checkoutPanel}>
+      <button type="button" className={styles.checkoutClose} onClick={onClose} aria-label="Close checkout"><X size={20} aria-hidden/></button>
+      {copy ? <div className={styles.checkoutDone} role="status">
+        <Check size={30} aria-hidden/>
+        <h2>{copy.heading}</h2>
+        <p>{copy.body}</p>
+        {delivery === 'delivered' && <p>It will appear in your in-game inventory. Make sure your Epic Games account is linked to your profile.</p>}
+        <button type="button" className="sci-btn sci-btn-primary" onClick={onClose}>Done</button>
+      </div> : <>
+        <h2 className={styles.checkoutTitle}>VIBESHIFT <span>Sand / Smoke</span></h2>
+        <p className={styles.checkoutPrice}><strong>{formatUsd(PRICE_CENTS)}</strong> USD</p>
+        <BagCheckout lines={CHECKOUT_LINES} totalCents={PRICE_CENTS} onPaid={onDelivered}/>
+      </>}
+    </div>
+  </div>;
+}
+
 export default function VibeshiftProduct() {
   const root = useRef<HTMLElement>(null);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [delivery, setDelivery] = useState<StoreOrderStatus | null>(null);
+  const [soldOut, setSoldOut] = useState(false);
   useEffect(() => {
     if (root.current) return bindDropGallery(root.current);
+  }, []);
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/store/drops/availability?productId=${PRODUCT_ID}&variantId=${VARIANT_ID}`)
+      .then(response => (response.ok ? response.json() : null))
+      .then(data => { if (active && data && typeof data.remaining === 'number') setSoldOut(data.remaining <= 0); })
+      .catch(() => {});
+    return () => { active = false; };
   }, []);
   return <main ref={root} className={styles.page} data-drop-product="eywr-016">
     <div className={`${product.page} ${styles.content}`}>
@@ -110,12 +161,13 @@ export default function VibeshiftProduct() {
           </div>
           <dialog className={styles.zoom} data-zoom aria-label="Expanded product view"/>
         </section>
-        <PreviewDetails/>
+        <PreviewDetails onBuy={() => { setDelivery(null); setCheckoutOpen(true); }} soldOut={soldOut}/>
       </div>
     </div>
     <section className={styles.film} data-product-film aria-label="VIBESHIFT film">
       <Film controls/>
     </section>
     <EditorialStrip/>
+    {checkoutOpen && <VibeshiftCheckout delivery={delivery} onDelivered={setDelivery} onClose={() => setCheckoutOpen(false)}/>}
   </main>;
 }
