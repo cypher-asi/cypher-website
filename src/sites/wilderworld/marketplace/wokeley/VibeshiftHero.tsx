@@ -1,17 +1,30 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Maximize, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import styles from './VibeshiftHero.module.css';
 
-export const media = '/wokeley-review';
+export const media = 'https://assets.wilderworldinfra.net/clothing/wokeley';
 const portrait = '(max-aspect-ratio: 4/5)';
-// Review fixtures only. Nothing in the catalog or checkout reads these counts.
-const remaining = 24;
-const total = 100;
+// The single on-chain edition this drop sells. Live availability (cap minus minted)
+// is read from chain via the drops API; before it loads we show the full edition.
+const DROP_PRODUCT_ID = 'EYWR_016';
+const DROP_VARIANT_ID = 'MAT-EYWR_016-sand';
+const EDITION_TOTAL = 100;
 
 export function Edition({ product = false }: { product?: boolean }) {
+  const [live, setLive] = useState<{ remaining: number; total: number } | null>(null);
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/store/drops/availability?productId=${DROP_PRODUCT_ID}&variantId=${DROP_VARIANT_ID}`)
+      .then(response => (response.ok ? response.json() : null))
+      .then(data => { if (active && data && typeof data.remaining === 'number') setLive({ remaining: data.remaining, total: data.total }); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+  const total = live?.total ?? EDITION_TOTAL;
+  const remaining = live?.remaining ?? total;
   return <div className={product ? `${styles.stock} ${styles.purchase}` : styles.stock}
     role="group" aria-label={product ? 'Edition availability' : `${remaining} remaining out of an edition of ${total}`}
     style={{ '--left': `${remaining / total * 100}%` } as CSSProperties}>

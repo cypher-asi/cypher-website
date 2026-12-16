@@ -127,13 +127,8 @@ export function bindDropGallery(root: HTMLElement) {
       start = undefined;
     }, {signal});
   }
-  // The preview has no catalog SKU. Keep purchase intent on the availability details.
-  get('[data-buy]').addEventListener('click', () => {
-    const availability = get<HTMLDetailsElement>('#drop-availability');
-    availability.open = true;
-    get('#drop-availability summary').focus({preventScroll:true});
-    availability.scrollIntoView?.({block:'nearest'});
-  }, {signal});
+  // Buy opens real checkout now (wired in VibeshiftProduct), so the preview's
+  // placeholder that only opened the availability details is no longer bound here.
 
   function mark(on: boolean) {
     save.setAttribute('aria-pressed',String(on));
