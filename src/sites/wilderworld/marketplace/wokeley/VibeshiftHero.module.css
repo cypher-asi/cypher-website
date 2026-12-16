@@ -77,7 +77,10 @@
 .panel[data-paused=false] [data-play] svg:first-child,
 .panel[data-paused=true] [data-play] svg:last-child { display: none; }
 @media (max-aspect-ratio: 4/5) {
-  .hero { height: clamp(104vw,calc(100svh - 115px),172vw); }
+  /* Reserve the store chrome stacked above the hero (header + search + category tabs,
+     ~169px) plus the home-indicator inset, so the bottom offer (edition + Collect) stays
+     above the mobile browser URL bar rather than clipping behind it. */
+  .hero { height: clamp(104vw,calc(100svh - 176px - env(safe-area-inset-bottom,0px)),172vw); }
 }
 @media (max-width: 700px) {
   .hero { --inset: 18px; --edge: 20px; }
