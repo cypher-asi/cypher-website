@@ -10079,6 +10079,13 @@
       "editionId": "0xff731afc98e61a684dd4cb46a8bdaf1d62c1227bfee381bc9a6c932420d94d36",
       "cap": 240,
       "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-XTRA_010_A-acid.json"
+    },
+    {
+      "sourceId": "EYWR_016",
+      "colorway": "MAT-EYWR_016-sand",
+      "editionId": "0xd1168df53d5d55a1e5325537c58b3980e226e8b47d54ce7ef205491ce2f6eff6",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-EYWR_016-sand.json"
     }
   ]
 }
