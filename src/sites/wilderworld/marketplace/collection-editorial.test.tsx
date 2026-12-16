@@ -14,7 +14,7 @@ import { generateStaticParams } from '@/app/store/collections/[section]/page';
 
 vi.mock('next/image',()=>({default:({src,alt}:{src:string;alt:string})=>createElement('img',{src,alt})}));
 vi.mock('next/navigation',()=>({useRouter:()=>({push:vi.fn()}),usePathname:()=>window.location.pathname}));
-beforeEach(()=>{localStorage.clear();window.history.replaceState(null,'','/store');});
+beforeEach(()=>{vi.stubEnv('NEXT_PUBLIC_WOKELEY_PREVIEW','0');localStorage.clear();window.history.replaceState(null,'','/store');});
 
 describe('separate vehicle and rim shopping sections',()=>{
   it('separates browsing while preserving source collection identity and old rim links',()=>{

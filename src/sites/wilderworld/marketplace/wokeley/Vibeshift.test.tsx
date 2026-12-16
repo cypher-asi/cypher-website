@@ -29,7 +29,7 @@ afterEach(() => {
 
 describe('WOKELEY private review', () => {
   it('changes only the discovery slot, keeping the navigation and original grid photos', () => {
-    vi.stubEnv('NEXT_PUBLIC_WOKELEY_PREVIEW', '');
+    vi.stubEnv('NEXT_PUBLIC_WOKELEY_PREVIEW', '0');
     expect(WokeleyPage).toThrow('not found');
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
     const { container, rerender } = render(<MarketplaceHome/>);
