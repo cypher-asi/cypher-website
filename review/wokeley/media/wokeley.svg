@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 300" role="img" aria-labelledby="brand">
+  <title id="brand">WOKELEY</title>
+  <defs>
+    <path id="wing" d="M0 2 654 47H443L90 20ZM0 125l127-9 12 19Zm0 7 116 124 126 7 43 14 209 16-219 3-42-13-127-8Z"/>
+    <path id="e" d="M50 0h154l-11 38H69q-13 0-13 13v10h127l-9 34H56v10q0 13 13 13h135l-10 38H50Q0 156 0 111V45Q0 0 50 0Z"/>
+  </defs>
+  <g fill="#fff">
+    <use href="#wing"/>
+    <use href="#wing" transform="translate(1920 0) scale(-1 1)"/>
+    <g transform="translate(0 66)">
+      <path d="M115 0h66l47 94 48-94h53l48 94 47-94h64l-81 156h-60l-45-89-45 89h-60Z"/>
+      <path fill-rule="evenodd" d="M540 0h117q54 0 54 47v62q0 47-54 47H540q-54 0-54-47V47q0-47 54-47Zm19 39q-16 0-16 15v48q0 15 16 15h79q16 0 16-15V54q0-15-16-15Z"/>
+      <path d="M727 0h57v59L864 0h78L837 75l111 81h-81l-83-63v63h-57Z"/>
+      <use href="#e" x="947"/>
+      <path d="M1163 0h57v103q0 13 14 13h117l-11 40h-126q-51 0-51-46Z"/>
+      <use href="#e" x="1357"/>
+      <path d="M1565 0h71l51 56 51-56h70l-93 96v60h-57V96Z"/>
+    </g>
+  </g>
+</svg>
