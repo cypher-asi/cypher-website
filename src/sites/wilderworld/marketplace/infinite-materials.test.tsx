@@ -51,7 +51,7 @@ describe('continuous browsing and material selection',()=>{
       act(()=>onIntersection([{isIntersecting:true} as IntersectionObserverEntry],{} as IntersectionObserver));
     }
     const articles=within(feed).getAllByRole('article');
-    const styles=catalog.browseProducts(catalog.marketProducts,{});
+    const styles=catalog.browseProducts(catalog.shopProducts,{});
     // The feed renders one card per distinct style name (gender cuts can share a name).
     const uniqueNames=new Set(styles.map(style=>style.name)).size;
     expect(articles).toHaveLength(styles.length);

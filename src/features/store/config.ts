@@ -1,6 +1,7 @@
 import 'server-only';
 import approval from '@/sites/wilderworld/marketplace/preview-prices.json';
 import { findMarketProduct } from '@/sites/wilderworld/marketplace/catalog';
+import { dropPriceCents } from '@/sites/wilderworld/marketplace/drop-products';
 
 /**
  * Error for the store checkout path. Mirrors VehicleCheckoutError: an HTTP
@@ -56,11 +57,13 @@ export function resolveProductPurchase(productId: string, variantId: string): St
   if (!product.variants.some((variant) => variant.id === variantId)) {
     throw new StoreCheckoutError(400, `Unknown variant: ${variantId}`, 'UNKNOWN_VARIANT');
   }
-  const approved = (approval.products as Record<string, { priceCents: number }>)[productId];
-  if (!approved || !Number.isSafeInteger(approved.priceCents) || approved.priceCents <= 0) {
+  // Drops carry their own approved price (they are not in the curated pricebook);
+  // every other product resolves from the approved preview-prices pricebook.
+  const priceCents = dropPriceCents(productId) ?? (approval.products as Record<string, { priceCents: number }>)[productId]?.priceCents;
+  if (priceCents === undefined || !Number.isSafeInteger(priceCents) || priceCents <= 0) {
     throw new StoreCheckoutError(400, `No approved price for product: ${productId}`, 'PRICE_NOT_APPROVED');
   }
-  return { productId, variantId, name: product.name, priceCents: approved.priceCents };
+  return { productId, variantId, name: product.name, priceCents };
 }
 
 // Infra readers for the shared services. Deliberately self-contained — the store

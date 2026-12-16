@@ -12,6 +12,7 @@ import { storefrontPreviewPrice } from './preview-prices';
 import { matchesProductCategory } from './headwear-groups';
 import { clothingFit, groupClothingStyles } from './clothing-fit';
 import { applyMaterialConcepts, type MaterialSpec, type MaterialConcept } from './material-variants';
+import { dropProducts } from './drop-products';
 
 export type Variant = { id: string; name: string; image: string | null; thumbnail?: string; srcSet?: string; swatch: string; status: string; sourceAssets?: string[]; renderStatus?: 'rendered' | 'pending'; materialSpec?: MaterialSpec };
 export type MarketProduct = { id: string; name: string; department: string; subcategory: string; description: string; image: string | null; gallery: string[]; variants: Variant[]; plannedVariants?:MaterialConcept[]; sourceVariants?: Variant[]; defaultVariantId?:string; status: string; imageKind: string; imageSourceReference?: string; sourceAssets: string[]; sourceIds: string[]; priceCents: number | null; brand?: string; gender?: string; href?: string };
@@ -63,7 +64,11 @@ export const marketProducts: MarketProduct[] = curatedSourceProducts.map(applyMa
     const fit=product.department==='clothing'?clothingFit(product.id):undefined;
     return {...product,gender:fit?.fits.length===1?fit.fits[0]:product.gender,priceCents:storefrontPreviewPrice(product.id,product.priceCents)};
   });
-export function findMarketProduct(id:string) { return marketProducts.find(p=>p.id===id); }
+// Drops are sellable products that live on their own bespoke pages. They are kept
+// OUT of the curated catalogue (and its invariant tests) and layered in here for the
+// shopper-facing list the grid and checkout resolution use.
+export const shopProducts: MarketProduct[] = [...marketProducts, ...dropProducts];
+export function findMarketProduct(id:string) { return shopProducts.find(p=>p.id===id); }
 export function featuredMaterial(product:MarketProduct):Variant|undefined {
   if(product.status==='Existing collectible')return undefined;
   if(product.defaultVariantId)return product.variants.find(v=>v.id===product.defaultVariantId);
