@@ -3,6 +3,7 @@ import { ProductCard } from './ProductCard';
 import BackToTop from './BackToTop';
 export { ProductCard } from './ProductCard';
 import { MarketHeader } from './MarketHeader';
+import { VibeshiftHero } from './wokeley/VibeshiftHero';
 export { MarketHeader } from './MarketHeader';
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -23,7 +24,7 @@ import { useCatalogLimit } from './useCatalogLimit';
 export function MarketplaceHome() {
   return <main className={styles.page}>
     <MarketHeader />
-    <StoreDiscovery />
+    {process.env.NEXT_PUBLIC_WOKELEY_PREVIEW === '1' ? <VibeshiftHero /> : <StoreDiscovery />}
     <HomeProductCatalog />
   </main>;
 }
