@@ -84,6 +84,12 @@ describe('market interactions',()=>{
    expect(gallery.getByRole('link',{name:'Shop Statues'})).toHaveAttribute('href','/store/collections/statues');
    expect(within(screen.getByRole('region',{name:'Make it yours'})).getAllByRole('article')).toHaveLength(24);
  });
+ it('leads the home grid with the live drop then the retired sold-out drop',()=>{
+   render(<MarketplaceHome/>);
+   const tiles=within(screen.getByRole('region',{name:'Make it yours'})).getAllByRole('article');
+   expect(tiles[0]).toHaveAttribute('aria-label','MARROW');
+   expect(tiles[1]).toHaveAttribute('aria-label','VIBESHIFT');
+ });
  it('filters furniture, toggles the product layout and recovers from an empty search',()=>{
    render(<MarketplaceBrowse initialDepartment="furniture"/>);
    fireEvent.change(screen.getByRole('combobox',{name:'Colors & materials'}),{target:{value:'cognac'}});

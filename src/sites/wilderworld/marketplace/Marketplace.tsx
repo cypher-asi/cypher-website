@@ -35,7 +35,7 @@ function HomeProductCatalog() {
   const density=useProductGridDensity();
   const products = useMemo(() => {
     const all = filterProducts(shopProducts, { sort: 'featured' });
-    const featured = ['HDWR_023', ...homeProductIds].flatMap(id => all.find(product => product.id === id) ?? []);
+    const featured = ['HDWR_023', 'EYWR_016', ...homeProductIds].flatMap(id => all.find(product => product.id === id) ?? []);
     const featuredIds = new Set(featured.map(product => product.id));
     return [...featured, ...all.filter(product => !featuredIds.has(product.id))];
   }, []);
