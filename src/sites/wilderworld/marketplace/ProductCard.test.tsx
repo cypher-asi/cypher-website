@@ -5,6 +5,7 @@ import { featuredMaterial, findMarketProduct, productHref, type Variant } from '
 import { getProposedEdition, LIMITED_EDITION_PROPOSAL } from './limited-editions';
 import { getEditionQuantity } from './edition-quantities';
 import projection from './edition-quantities.json';
+import { dropProducts } from './drop-products';
 
 vi.mock('./WildPriceQuote', () => ({ default: () => null }));
 
@@ -50,5 +51,25 @@ describe('collection card edition quantities', () => {
     for (const p of LIMITED_EDITION_PROPOSAL.products) for (const v of p.variants) {
       expect(getEditionQuantity(p.productId, v.variantId)).toBe(v.proposedSupplyCap);
     }
+  });
+});
+
+// Vibeshift (EYWR_016) is retired to sold out; MARROW (HDWR_023) is the live drop.
+const retiredDrop = dropProducts.find(drop => drop.id === 'EYWR_016')!;
+const liveDrop = dropProducts.find(drop => drop.variants[0]?.id === 'MAT-HDWR_023-bone')!;
+
+describe('drop tile sold-out state', () => {
+  it('shows a retired drop as sold out on the tile instead of a price', () => {
+    render(<ProductCard product={retiredDrop} />);
+    const tile = within(screen.getByRole('article', { name: retiredDrop.name }));
+    expect(tile.getByText('Sold out')).toBeInTheDocument();
+    expect(tile.queryByText('$9')).not.toBeInTheDocument();
+  });
+
+  it('still shows the price on a live drop tile', () => {
+    render(<ProductCard product={liveDrop} />);
+    const tile = within(screen.getByRole('article', { name: liveDrop.name }));
+    expect(tile.getByText('$9')).toBeInTheDocument();
+    expect(tile.queryByText('Sold out')).not.toBeInTheDocument();
   });
 });

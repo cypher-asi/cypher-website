@@ -5,6 +5,7 @@ import { ArrowUpRight, Armchair, CarFront, Gem, Shirt } from 'lucide-react';
 import { productHref, featuredMaterial, subcategoryName, type MarketProduct } from './catalog';
 import { clothingStyleName } from './clothing-fit';
 import { getEditionQuantity } from './edition-quantities';
+import { isRetiredDrop } from './drop-products';
 import WildPriceQuote from './WildPriceQuote';
 import { websiteProductDescription } from './website-product-copy';
 import styles from './Marketplace.module.css';
@@ -36,12 +37,15 @@ export function ProductCard({product,list=false,preferredFinish}:{product:Market
   const preferred=finish!=='all'?product.variants.find(v=>v.name.toLowerCase()===finish):undefined;
   const choice=preferred??featuredMaterial(product);
   const quantity=choice?getEditionQuantity(product.id,choice.id):null;
+  // A retired drop (the prior day's) stays visible but reads sold out on the tile instead
+  // of a price, matching its product page and the disabled checkout.
+  const soldOut=choice?isRetiredDrop(choice.id):false;
   return <article aria-label={product.name} className={`${styles.productCard} ${list?styles.listCard:''}`}>
     <Link href={productHref(product,choice)} className={styles.productImage} data-product-type={product.subcategory==='cars'?'vehicle':product.subcategory==='rims'?'rim':undefined}><ProductImage product={product} compact src={choice?.image} emptyLabel={choice?`${choice.name} · Image coming soon`:'Image coming soon'}/></Link>
     <div className={styles.productCopy}><p className={styles.productCategory}>{product.brand??subcategoryName(product.subcategory)}</p>
       <h2 className={styles.productName}><Link href={productHref(product,choice)}>{clothingStyleName(product.id,product.name)}</Link></h2>
       {list&&<p className={styles.listDescription}>{websiteProductDescription(product)}</p>}
-      <div className={styles.productBottom}><span className={styles.productPrice}>{product.priceCents!==null?<><strong title="USD price for one selected finish.">${(product.priceCents/100).toFixed(product.priceCents%100?2:0)}</strong><WildPriceQuote usdCents={product.priceCents} compact/></>:<span className={styles.release}>{product.status==='Existing collectible'?'Existing collectible':product.status==='Source candidate'?'Coming soon':'Coming soon'}</span>}</span><ArrowUpRight size={16} aria-hidden/></div>
+      <div className={styles.productBottom}><span className={styles.productPrice}>{soldOut?<span className={styles.release}>Sold out</span>:product.priceCents!==null?<><strong title="USD price for one selected finish.">${(product.priceCents/100).toFixed(product.priceCents%100?2:0)}</strong><WildPriceQuote usdCents={product.priceCents} compact/></>:<span className={styles.release}>{product.status==='Existing collectible'?'Existing collectible':product.status==='Source candidate'?'Coming soon':'Coming soon'}</span>}</span><ArrowUpRight size={16} aria-hidden/></div>
       <dl className={styles.cardStock} aria-label={`${choice?.name??'Selected variant'} edition supply`}>
         <div title="Edition supply for the displayed finish, capped on chain."><dt>Quantity</dt><dd>{quantity?.toLocaleString('en-US')??'—'}</dd></div>
       </dl>
