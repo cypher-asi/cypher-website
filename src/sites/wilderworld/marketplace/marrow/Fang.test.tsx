@@ -42,7 +42,7 @@ describe('MARROW daily drop', () => {
     const { container } = render(<MarrowPage/>);
     const info = within(screen.getByLabelText('Product information'));
     expect(info.getByText('$9')).toBeInTheDocument();
-    expect(screen.getByRole('slider', { name: 'Rotate helmet' })).toHaveAttribute('data-folder', '/drops/002-marrow-fang/spin/');
+    expect(screen.getByRole('slider', { name: 'Rotate helmet' })).toHaveAttribute('data-folder', 'https://assets.wilderworldinfra.net/clothing/marrow/spin/');
     const sections = Array.from(container.querySelector('main')!.children);
     expect(sections[1]).toHaveAttribute('data-product-film');
     expect(sections[2]).toHaveAttribute('data-editorials');

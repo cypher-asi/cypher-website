@@ -4,6 +4,6 @@ export const FANG = {
   priceCents: 900,
   editionTotal: 100,
   href: '/marrow',
-  media: '/drops/002-marrow-fang',
+  media: 'https://assets.wilderworldinfra.net/clothing/marrow',
   lore: 'The first street crews in Wiami painted teeth on their visors. They were remembered as the FANG legends.',
 } as const;
