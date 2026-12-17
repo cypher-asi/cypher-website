@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import WokeleyPage from '@/app/wokeley/page';
 import { MarketplaceHome } from '../Marketplace';
 import WilderShoppingNav from '../WilderShoppingNav';
@@ -20,6 +20,8 @@ vi.mock('../../accessories/BagCheckout', () => ({
       <button type="button" onClick={() => onPaid('refunded')}>mock-refund</button>
     </div>,
 }));
+
+beforeEach(() => { vi.stubEnv('NEXT_PUBLIC_MARROW_PREVIEW', '0'); });
 
 afterEach(() => {
   vi.unstubAllEnvs();

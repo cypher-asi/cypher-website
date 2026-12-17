@@ -36,7 +36,7 @@ export function Edition({ product = false }: { product?: boolean }) {
   </div>;
 }
 
-export function Film({ controls = false }: { controls?: boolean }) {
+export function Film({ controls = false, mediaBase = media, label = 'WOKELEY VIBESHIFT film' }: { controls?: boolean; mediaBase?: string; label?: string }) {
   const player = useRef<HTMLVideoElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -114,17 +114,17 @@ export function Film({ controls = false }: { controls?: boolean }) {
 
   return <div className={styles.panel} ref={panel}>
     <picture>
-      <source media={portrait} srcSet={media + '/tall.webp'} />
-      <img src={media + '/wide.webp'} decoding="async" alt="" loading={controls ? 'lazy' : 'eager'}
+      <source media={portrait} srcSet={mediaBase + '/tall.webp'} />
+      <img src={mediaBase + '/wide.webp'} decoding="async" alt="" loading={controls ? 'lazy' : 'eager'}
         fetchPriority={controls ? 'auto' : 'high'} />
     </picture>
     <video ref={player} muted loop playsInline preload="none" controls={controls}
-      aria-label={controls ? 'WOKELEY VIBESHIFT film' : undefined} aria-hidden={controls ? undefined : true}
+      aria-label={controls ? label : undefined} aria-hidden={controls ? undefined : true}
       disablePictureInPicture={!controls} disableRemotePlayback={!controls}>
-      <source media={portrait} src={media + '/tall.mp4'} type="video/mp4"/>
-      <source media={portrait} src={media + '/tall.webm'} type="video/webm"/>
-      <source src={media + '/wide.mp4'} type="video/mp4"/>
-      <source src={media + '/wide.webm'} type="video/webm"/>
+      <source media={portrait} src={mediaBase + '/tall.mp4'} type="video/mp4"/>
+      <source media={portrait} src={mediaBase + '/tall.webm'} type="video/webm"/>
+      <source src={mediaBase + '/wide.mp4'} type="video/mp4"/>
+      <source src={mediaBase + '/wide.webm'} type="video/webm"/>
     </video>
     {controls && <div className={styles.controls}>
       <button type="button" aria-label="Play film" data-play><Play size={18}/><Pause size={18}/></button>

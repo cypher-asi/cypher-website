@@ -1,4 +1,4 @@
-export function bindDropGallery(root: HTMLElement) {
+export function bindDropGallery(root: HTMLElement, subjectLabel = 'Sand and smoke VIBESHIFT goggles', initialFrame = 0) {
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const surface = get('[data-spin]');
   const stage = get('[data-stage]');
@@ -10,7 +10,7 @@ export function bindDropGallery(root: HTMLElement) {
   const abort = new AbortController();
   const { signal } = abort;
   const key = 'wilder.preview.' + root.dataset.dropProduct;
-  let frame = 0;
+  let frame = initialFrame;
   let origin: { id: number; x: number; start: number } | undefined;
   const cache = new Map<number, HTMLImageElement>();
   const normalize = (n: number) => ((n % 72) + 72) % 72;
@@ -41,7 +41,7 @@ export function bindDropGallery(root: HTMLElement) {
       if (signal.aborted || revision !== version || !photo.naturalWidth) return;
       subject.src = photo.src;
       const deg = (frame * 5 + 325) % 360;
-      subject.alt = 'Sand and smoke VIBESHIFT goggles at ' + deg + ' degrees';
+      subject.alt = subjectLabel + ' at ' + deg + ' degrees';
       surface.setAttribute('aria-valuenow', String(deg));
       surface.setAttribute('aria-valuetext', deg + ' degrees');
       preload();
