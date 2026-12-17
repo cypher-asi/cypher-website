@@ -10086,6 +10086,13 @@
       "editionId": "0xd1168df53d5d55a1e5325537c58b3980e226e8b47d54ce7ef205491ce2f6eff6",
       "cap": 100,
       "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-EYWR_016-sand.json"
+    },
+    {
+      "sourceId": "HDWR_023",
+      "colorway": "MAT-HDWR_023-bone",
+      "editionId": "0xfd65b67172b7f359b06d08d8efc280f41f86f6773029ee9bf0a23549c48d1c86",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-HDWR_023-bone.json"
     }
   ]
 }
