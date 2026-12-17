@@ -1,7 +1,7 @@
 import 'server-only';
 import approval from '@/sites/wilderworld/marketplace/preview-prices.json';
 import { findMarketProduct } from '@/sites/wilderworld/marketplace/catalog';
-import { dropPriceCents } from '@/sites/wilderworld/marketplace/drop-products';
+import { dropPriceCents, isRetiredDrop } from '@/sites/wilderworld/marketplace/drop-products';
 
 /**
  * Error for the store checkout path. Mirrors VehicleCheckoutError: an HTTP
@@ -56,6 +56,11 @@ export function resolveProductPurchase(productId: string, variantId: string): St
   }
   if (!product.variants.some((variant) => variant.id === variantId)) {
     throw new StoreCheckoutError(400, `Unknown variant: ${variantId}`, 'UNKNOWN_VARIANT');
+  }
+  // Retired drops stay visible but are off sale (sold out, trade only): block the buy
+  // server-side so no one can purchase via the API even though the edition still exists.
+  if (isRetiredDrop(variantId)) {
+    throw new StoreCheckoutError(409, 'This edition is sold out.', 'SOLD_OUT');
   }
   // Drops carry their own approved price (they are not in the curated pricebook);
   // every other product resolves from the approved preview-prices pricebook.

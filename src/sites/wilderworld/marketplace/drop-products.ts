@@ -38,6 +38,17 @@ export function dropEditionQuantity(variantId: string): number | undefined {
   return Object.hasOwn(DROP_EDITION_QUANTITY, variantId) ? DROP_EDITION_QUANTITY[variantId] : undefined;
 }
 
+// Drops retired from sale. They stay visible in the store but read "sold out" and the
+// buy is disabled (UI via availability, and the checkout server-side), so they move to
+// the secondary market. Nothing is burned on chain; this just blocks the only mint
+// path, our checkout. Each day the prior drop's variant is added here.
+const RETIRED_DROP_VARIANTS = new Set<string>(['MAT-EYWR_016-sand']);
+
+/** True when a drop variant is retired from sale (sold out, trade only). */
+export function isRetiredDrop(variantId: string): boolean {
+  return RETIRED_DROP_VARIANTS.has(variantId);
+}
+
 export const dropProducts: MarketProduct[] = [
   {
     id: FANG.productId,

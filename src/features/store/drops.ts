@@ -1,6 +1,7 @@
 import 'server-only';
 import { createThirdwebClient, getContract, readContract, defineChain } from 'thirdweb';
 import { resolveEditionId } from './editions';
+import { isRetiredDrop, dropEditionQuantity } from '@/sites/wilderworld/marketplace/drop-products';
 
 /**
  * Live availability for a drop edition, read straight from the WilderClothing
@@ -22,6 +23,10 @@ function requireEnv(name: string): string {
 }
 
 export async function dropAvailability(productId: string, variantId: string): Promise<DropAvailability> {
+  // Retired drops are off sale: report sold out (remaining 0) without an on-chain read.
+  if (isRetiredDrop(variantId)) {
+    return { total: dropEditionQuantity(variantId) ?? 0, remaining: 0 };
+  }
   const editionId = resolveEditionId(productId, variantId) as `0x${string}`;
   const client = createThirdwebClient({ secretKey: requireEnv('THIRDWEB_SECRET_KEY') });
   const contract = getContract({
