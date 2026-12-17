@@ -1,4 +1,5 @@
 import type { MarketProduct } from './catalog';
+import { FANG } from './marrow/drop';
 
 /**
  * Daily clothing drops that live on their own bespoke page rather than the shared
@@ -28,6 +29,7 @@ export function dropPriceCents(productId: string): number | undefined {
 // tile like any product's quantity; the drop's own page reads live remaining from chain.
 const DROP_EDITION_QUANTITY: Record<string, number> = {
   'MAT-EYWR_016-sand': 100,
+  [FANG.variantId]: FANG.editionTotal,
 };
 
 /** The edition size for a drop variant, or undefined if it is not a drop variant. */
@@ -37,6 +39,24 @@ export function dropEditionQuantity(variantId: string): number | undefined {
 }
 
 export const dropProducts: MarketProduct[] = [
+  {
+    id: FANG.productId,
+    name: 'MARROW',
+    department: 'clothing',
+    subcategory: 'headwear',
+    description: FANG.lore,
+    image: FANG.media + '/catalog.png',
+    gallery: [FANG.media + '/catalog.png'],
+    variants: [{ id: FANG.variantId, name: 'Bone / Smoke', image: FANG.media + '/catalog.png', thumbnail: FANG.media + '/thumbnail.webp', swatch: '#e6dfd2', status: 'Available' }],
+    status: 'Available',
+    imageKind: 'product',
+    sourceAssets: [],
+    sourceIds: ['HDWR_023'],
+    priceCents: FANG.priceCents,
+    brand: 'FANG',
+    gender: 'Unisex',
+    href: FANG.href,
+  },
   {
     id: 'EYWR_016',
     name: 'VIBESHIFT',

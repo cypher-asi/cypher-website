@@ -4,6 +4,7 @@ import BackToTop from './BackToTop';
 export { ProductCard } from './ProductCard';
 import { MarketHeader } from './MarketHeader';
 import { VibeshiftHero } from './wokeley/VibeshiftHero';
+import { FangHero } from './marrow/FangHero';
 export { MarketHeader } from './MarketHeader';
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -24,8 +25,8 @@ import { useCatalogLimit } from './useCatalogLimit';
 export function MarketplaceHome() {
   return <main className={styles.page}>
     <MarketHeader />
-    {/* The drop hero is live by default; set NEXT_PUBLIC_WOKELEY_PREVIEW=0 to show the standard discovery instead (e.g. when the drop ends). */}
-    {process.env.NEXT_PUBLIC_WOKELEY_PREVIEW === '0' ? <StoreDiscovery /> : <VibeshiftHero />}
+    {/* Daily 002 uses the same hero slot. Disable MARROW to fall back to Daily 001. */}
+    {process.env.NEXT_PUBLIC_MARROW_PREVIEW !== '0' ? <FangHero /> : process.env.NEXT_PUBLIC_WOKELEY_PREVIEW === '0' ? <StoreDiscovery /> : <VibeshiftHero />}
     <HomeProductCatalog />
   </main>;
 }
@@ -34,7 +35,7 @@ function HomeProductCatalog() {
   const density=useProductGridDensity();
   const products = useMemo(() => {
     const all = filterProducts(shopProducts, { sort: 'featured' });
-    const featured = homeProductIds.flatMap(id => all.find(product => product.id === id) ?? []);
+    const featured = ['HDWR_023', ...homeProductIds].flatMap(id => all.find(product => product.id === id) ?? []);
     const featuredIds = new Set(featured.map(product => product.id));
     return [...featured, ...all.filter(product => !featuredIds.has(product.id))];
   }, []);
