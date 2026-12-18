@@ -9,7 +9,7 @@ import { MarketplaceProduct } from './MarketplaceProduct';
 import { individualStoreProducts } from '../accessories/fashion';
 import { registryProducts } from '../collections/store-registry';
 vi.mock('next/navigation',()=>({useRouter:()=>({push:vi.fn()}),usePathname:()=>window.location.pathname}));
-beforeEach(()=>{vi.stubEnv('NEXT_PUBLIC_MARROW_PREVIEW','0');vi.stubEnv('NEXT_PUBLIC_WOKELEY_PREVIEW','0');localStorage.clear();window.history.replaceState(null,'','/store/browse');});
+beforeEach(()=>{vi.stubEnv('NEXT_PUBLIC_DRIFTER_PREVIEW','0');vi.stubEnv('NEXT_PUBLIC_MARROW_PREVIEW','0');vi.stubEnv('NEXT_PUBLIC_WOKELEY_PREVIEW','0');localStorage.clear();window.history.replaceState(null,'','/store/browse');});
 describe('unified market catalog',()=>{
  it('preserves every curated clothing identity and its original 1440 concepts inside nine concepts per product',()=>{
    const originalIds=new Set(individualStoreProducts.map(p=>p.id));
@@ -84,11 +84,13 @@ describe('market interactions',()=>{
    expect(gallery.getByRole('link',{name:'Shop Statues'})).toHaveAttribute('href','/store/collections/statues');
    expect(within(screen.getByRole('region',{name:'Make it yours'})).getAllByRole('article')).toHaveLength(24);
  });
- it('leads the home grid with the live drop then the retired sold-out drop',()=>{
+ it('leads the home grid with the live drop, then the prior drop, then the retired one',()=>{
+   vi.stubEnv('NEXT_PUBLIC_DRIFTER_PREVIEW','1');
    render(<MarketplaceHome/>);
    const tiles=within(screen.getByRole('region',{name:'Make it yours'})).getAllByRole('article');
-   expect(tiles[0]).toHaveAttribute('aria-label','MARROW');
-   expect(tiles[1]).toHaveAttribute('aria-label','VIBESHIFT');
+   expect(tiles[0]).toHaveAttribute('aria-label','DRIFTER');
+   expect(tiles[1]).toHaveAttribute('aria-label','MARROW');
+   expect(tiles[2]).toHaveAttribute('aria-label','VIBESHIFT');
  });
  it('filters furniture, toggles the product layout and recovers from an empty search',()=>{
    render(<MarketplaceBrowse initialDepartment="furniture"/>);

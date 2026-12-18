@@ -5,9 +5,10 @@ export { ProductCard } from './ProductCard';
 import { MarketHeader } from './MarketHeader';
 import { VibeshiftHero } from './wokeley/VibeshiftHero';
 import { FangHero } from './marrow/FangHero';
+import { RoamHero } from './drifter/RoamHero';
 export { MarketHeader } from './MarketHeader';
 
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Search, SlidersHorizontal, X, ChevronRight, RotateCcw } from 'lucide-react';
 import { departments, departmentName, browseDepartment, subcategoryName, shopProducts, browseProducts as filterProducts } from './catalog';
@@ -25,24 +26,26 @@ import { useCatalogLimit } from './useCatalogLimit';
 export function MarketplaceHome() {
   return <main className={styles.page}>
     <MarketHeader />
-    {/* Daily 002 uses the same hero slot. Disable MARROW to fall back to Daily 001. */}
-    {process.env.NEXT_PUBLIC_MARROW_PREVIEW !== '0' ? <FangHero /> : process.env.NEXT_PUBLIC_WOKELEY_PREVIEW === '0' ? <StoreDiscovery /> : <VibeshiftHero />}
+    {/* Daily 003 uses the featured slot. Earlier drop routes and retirement rules remain intact. */}
+    {process.env.NEXT_PUBLIC_DRIFTER_PREVIEW !== '0' ? <RoamHero /> : process.env.NEXT_PUBLIC_MARROW_PREVIEW !== '0' ? <FangHero /> : process.env.NEXT_PUBLIC_WOKELEY_PREVIEW === '0' ? <StoreDiscovery /> : <VibeshiftHero />}
     <HomeProductCatalog />
   </main>;
 }
 
-function HomeProductCatalog() {
+export function HomeProductCatalog({featuredProductId,featuredCard}:{featuredProductId?:string;featuredCard?:ReactNode}={}) {
   const density=useProductGridDensity();
   const products = useMemo(() => {
     const all = filterProducts(shopProducts, { sort: 'featured' });
-    const featured = ['HDWR_023', 'EYWR_016', ...homeProductIds].flatMap(id => all.find(product => product.id === id) ?? []);
+    const featured = [...(process.env.NEXT_PUBLIC_DRIFTER_PREVIEW !== '0' ? ['HDWR_047'] : []), 'HDWR_023', 'EYWR_016', ...homeProductIds].flatMap(id => all.find(product => product.id === id) ?? []);
     const featuredIds = new Set(featured.map(product => product.id));
-    return [...featured, ...all.filter(product => !featuredIds.has(product.id))];
-  }, []);
-  const [limit, setLimit] = useCatalogLimit('home', products.length);
+    return [...featured, ...all.filter(product => !featuredIds.has(product.id))].filter(product => !featuredCard || product.id !== featuredProductId);
+  }, [featuredProductId, !!featuredCard]);
+  const featuredCount = featuredCard ? 1 : 0;
+  const total = products.length + featuredCount;
+  const [limit, setLimit] = useCatalogLimit(featuredCount ? 'home:' + featuredProductId : 'home', total);
   const sentinel = useRef<HTMLDivElement>(null);
-  const hasMore = limit < products.length;
-  const loadMore = () => setLimit(current => Math.min(current + 24, products.length));
+  const hasMore = limit < total;
+  const loadMore = () => setLimit(current => Math.min(current + 24, total));
   useEffect(() => {
     const target = sentinel.current;
     if (!target || !hasMore || typeof IntersectionObserver === 'undefined') return;
@@ -50,17 +53,17 @@ function HomeProductCatalog() {
     const observer = new IntersectionObserver(entries => {
       if (requested || !entries.some(entry => entry.isIntersecting)) return;
       requested = true;
-      setLimit(current => Math.min(current + 24, products.length));
+      setLimit(current => Math.min(current + 24, total));
     }, { rootMargin: '600px 0px' });
     observer.observe(target);
     return () => observer.disconnect();
-  }, [limit, hasMore, products.length]);
+  }, [limit, hasMore, total]);
   return <section id="all-products" className={styles.homeCatalog} aria-labelledby="home-catalog-heading">
     <CollectionSectionHeader id="home-catalog-heading" title="Make it yours"/>
     <div className={`${gridStyles.actions} ${styles.catalogActions}`}><Link href="/store/browse">Filter &amp; sort <SlidersHorizontal size={16} aria-hidden /></Link></div>
-    <div className={`${styles.resultsGrid} ${gridStyles.grid}`} data-density={density}>{products.slice(0, limit).map(product => <ProductCard key={product.id} product={product} />)}</div>
+    <div className={`${styles.resultsGrid} ${gridStyles.grid}`} data-density={density}>{featuredCard}{products.slice(0, Math.max(0, limit - featuredCount)).map(product => <ProductCard key={product.id} product={product} />)}</div>
     <div ref={sentinel} className={styles.loadMore} data-testid="home-product-load-sentinel">
-      <p role="status">{hasMore ? `${Math.min(limit, products.length)} of ${products.length} products` : `You've seen all ${products.length} products`}</p>
+      <p role="status">{hasMore ? `${Math.min(limit, total)} of ${total} products` : `You've seen all ${total} products`}</p>
       {hasMore && <button type="button" className={styles.primary} onClick={loadMore}>Show more products <ArrowRight size={16} aria-hidden /></button>}
     </div>
   </section>;
