@@ -10107,6 +10107,13 @@
       "editionId": "0x692d657b0c99975a374223b8df548f713ca4eca6217afc070a130459af0ffc23",
       "cap": 100,
       "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-FTWR_015-wiami-sand.json"
+    },
+    {
+      "sourceId": "HDWR_021",
+      "colorway": "MAT-HDWR_021-storm",
+      "editionId": "0xcb2da61dabfef2d6e83046d580aa14dc995d08839b56e23d86c1b5e5ded9e3a5",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-HDWR_021-storm.json"
     }
   ]
 }

@@ -1,0 +1,9 @@
+.heroName .heroBrand { display: block; width: clamp(70px, 8vw, 120px); height: auto; }
+.brandLine .productBrand { display: block; width: clamp(82px, 7vw, 110px); height: auto; }
+.retry { border: 0; background: transparent; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.availability { margin: 0; font-size: 12px; color: #abb2ba; }
+.productStage [data-subject] { transform: scale(1.4); transform-origin: center; }
+@media (min-width: 801px) and (max-height: 900px) {
+  .productStage [data-subject] { transform: scale(1.29); }
+}
+[data-zoom] .productStage [data-subject] { transform: none; }
