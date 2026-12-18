@@ -10093,6 +10093,13 @@
       "editionId": "0xfd65b67172b7f359b06d08d8efc280f41f86f6773029ee9bf0a23549c48d1c86",
       "cap": 100,
       "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-HDWR_023-bone.json"
+    },
+    {
+      "sourceId": "HDWR_047",
+      "colorway": "MAT-HDWR_047-charcoal",
+      "editionId": "0xedf5a62bb3ad5824d65241736231b22576514dc2e50367942cdc46420d8e1726",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-HDWR_047-charcoal.json"
     }
   ]
 }
