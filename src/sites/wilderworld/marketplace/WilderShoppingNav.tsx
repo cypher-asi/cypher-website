@@ -2,6 +2,7 @@
 
 import {usePathname} from 'next/navigation';
 import {MarketHeader} from './MarketHeader';
+import {previewHomeForPath} from './queue/queue';
 
 /** Store pages own their header so search can filter their current collection. */
 export function hasPageShoppingNavigation(pathname:string):boolean {
@@ -15,5 +16,6 @@ export function hasPageShoppingNavigation(pathname:string):boolean {
 export default function WilderShoppingNav(){
   const pathname=usePathname()??'/';
   const department=pathname.startsWith('/store/collections/furniture/')?'furniture':/^\/store\/[^/]+$/.test(pathname)?'clothing':'none';
-  return hasPageShoppingNavigation(pathname)?null:<MarketHeader department={department}/>;
+  const homeHref=process.env.NEXT_PUBLIC_DROP_QUEUE_PREVIEW==='1'?previewHomeForPath(pathname):'/';
+  return hasPageShoppingNavigation(pathname)?null:<MarketHeader department={department} homeHref={homeHref}/>;
 }

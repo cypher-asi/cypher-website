@@ -37,3 +37,7 @@ next-env.d.ts
 
 # local planning notes — never committed
 /notes
+
+# Reconstructed from verified drop-media archives at install/build.
+/public/drops/003-roam-drifter/
+/public/drops/queue/

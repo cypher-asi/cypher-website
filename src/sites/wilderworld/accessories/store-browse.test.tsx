@@ -31,7 +31,7 @@ afterAll(() => {
 });
 
 beforeEach(() => {
-  vi.stubEnv('NEXT_PUBLIC_MARROW_PREVIEW', '0');
+  vi.stubEnv('NEXT_PUBLIC_DRIFTER_PREVIEW','0');vi.stubEnv('NEXT_PUBLIC_MARROW_PREVIEW', '0');
   vi.stubEnv('NEXT_PUBLIC_WOKELEY_PREVIEW', '0');
   localStorage.clear();
   window.history.replaceState(null, '', '/store');

@@ -32,7 +32,7 @@ const packCollectionSlugs = new Set(['packs', 'pack-weapons', 'pack-wheels', 'pa
 const packCollections = ALL_ENTRIES.filter(entry => packCollectionSlugs.has(entry.slug));
 
 
-export function MarketHeader({query='',department='all',category='all',collectionSlug,onQueryChange,marketsActive=false}:{query?:string;department?:string;category?:string;collectionSlug?:string;onQueryChange?:(query:string)=>void;marketsActive?:boolean}) {
+export function MarketHeader({query='',department='all',category='all',collectionSlug,onQueryChange,marketsActive=false,homeHref}:{query?:string;department?:string;category?:string;collectionSlug?:string;onQueryChange?:(query:string)=>void;marketsActive?:boolean;homeHref?:string}) {
   const router=useRouter();
   const departmentRail=useRef<HTMLDivElement>(null);
   const [departmentEdges,setDepartmentEdges]=useState({left:false,right:false});
@@ -72,7 +72,7 @@ export function MarketHeader({query='',department='all',category='all',collectio
   useEffect(()=>setSearch(query),[query]);
   const updateSearch=(value:string)=>{setSearch(value);if(searchDepartment===department)onQueryChange?.(value);};
   return <header className={styles.shoppingHeader}><div className={styles.marketHeader}>
-    <ShoppingLogo />
+    <ShoppingLogo homeHref={homeHref}/>
     <form action={searchDepartment==='existing'?'/store/market':'/store/browse'} role="search" className={styles.search} onSubmit={event=>{
       event.preventDefault();
       if(onQueryChange&&searchDepartment===department){onQueryChange(search);return;}

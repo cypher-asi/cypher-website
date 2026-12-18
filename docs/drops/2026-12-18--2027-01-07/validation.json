@@ -1,0 +1,1688 @@
+{
+  "checkedAt": "2026-12-18T06:47:19.657Z",
+  "scope": "21 drops, 2026-12-18 through 2027-01-07",
+  "timezone": "America/New_York",
+  "sheet": {
+    "url": "https://docs.google.com/spreadsheets/d/1faUdQDWwuJjZzU_2PBs2EO-5gUnhlVEP6VSKi057LnI/edit",
+    "metadataRange": "New Assets!A4:AA24",
+    "visibleThumbnailRange": "Asset Creation Tracker!A4:A24",
+    "datesRange": "Launch Queue!A2:U22",
+    "checks": [
+      {
+        "drop": "003",
+        "assetId": "HDWR_047",
+        "metadataMatches": true,
+        "dateMatches": true,
+        "thumbnailVisibleInSheet": true,
+        "thumbnailLinkInSheet": true,
+        "driveThumbnailMatches": true
+      },
+      {
+        "drop": "004",
+        "assetId": "FTWR_015",
+        "metadataMatches": true,
+        "dateMatches": true,
+        "thumbnailVisibleInSheet": true,
+        "thumbnailLinkInSheet": true,
+        "driveThumbnailMatches": true
+      },
+      {
+        "drop": "005",
+        "assetId": "HDWR_021",
+        "metadataMatches": true,
+        "dateMatches": true,
+        "thumbnailVisibleInSheet": true,
+        "thumbnailLinkInSheet": true,
+        "driveThumbnailMatches": true
+      },
+      {
+        "drop": "006",
+        "assetId": "MASK_020",
+        "metadataMatches": true,
+        "dateMatches": true,
+        "thumbnailVisibleInSheet": true,
+        "thumbnailLinkInSheet": true,
+        "driveThumbnailMatches": true
+      },
+      {
+        "drop": "007",
+        "assetId": "HDWR_020",
+        "metadataMatches": true,
+        "dateMatches": true,
+        "thumbnailVisibleInSheet": true,
+        "thumbnailLinkInSheet": true,
+        "driveThumbnailMatches": true
+      },
+      {
+        "drop": "008",
+        "assetId": "EYWR_007",
+        "metadataMatches": true,
+        "dateMatches": true,
+        "thumbnailVisibleInSheet": true,
+        "thumbnailLinkInSheet": true,
+        "driveThumbnailMatches": true
+      },
+      {
+        "drop": "009",
+        "assetId": "HDWR_031",
+        "metadataMatches": true,
+        "dateMatches": true,
+        "thumbnailVisibleInSheet": true,
+        "thumbnailLinkInSheet": true,
+        "driveThumbnailMatches": true
+      },
+      {
+        "drop": "010",
+        "assetId": "EYWR_020",
+        "metadataMatches": true,
+        "dateMatches": true,
+        "thumbnailVisibleInSheet": true,
+        "thumbnailLinkInSheet": true,
+        "driveThumbnailMatches": true
+      },
+      {
+        "drop": "011",
+        "assetId": "HDWR_045",
+        "metadataMatches": true,
+        "dateMatches": true,
+        "thumbnailVisibleInSheet": true,
+        "thumbnailLinkInSheet": true,
+        "driveThumbnailMatches": true
+      },
+      {
+        "drop": "012",
+        "assetId": "HDWR_066",
+        "metadataMatches": true,
+        "dateMatches": true,
+        "thumbnailVisibleInSheet": true,
+        "thumbnailLinkInSheet": true,
+        "driveThumbnailMatches": true
+      },
+      {
+        "drop": "013",
+        "assetId": "HDWR_072",
+        "metadataMatches": true,
+        "dateMatches": true,
+        "thumbnailVisibleInSheet": true,
+        "thumbnailLinkInSheet": true,
+        "driveThumbnailMatches": true
+      },
+      {
+        "drop": "014",
+        "assetId": "JWLR_003",
+        "metadataMatches": true,
+        "dateMatches": true,
+        "thumbnailVisibleInSheet": true,
+        "thumbnailLinkInSheet": true,
+        "driveThumbnailMatches": true
+      },
+      {
+        "drop": "015",
+        "assetId": "HDWR_040",
+        "metadataMatches": true,
+        "dateMatches": true,
+        "thumbnailVisibleInSheet": true,
+        "thumbnailLinkInSheet": true,
+        "driveThumbnailMatches": true
+      },
+      {
+        "drop": "016",
+        "assetId": "HDWR_052",
+        "metadataMatches": true,
+        "dateMatches": true,
+        "thumbnailVisibleInSheet": true,
+        "thumbnailLinkInSheet": true,
+        "driveThumbnailMatches": true
+      },
+      {
+        "drop": "017",
+        "assetId": "HDWR_073",
+        "metadataMatches": true,
+        "dateMatches": true,
+        "thumbnailVisibleInSheet": true,
+        "thumbnailLinkInSheet": true,
+        "driveThumbnailMatches": true
+      },
+      {
+        "drop": "018",
+        "assetId": "HDWR_074",
+        "metadataMatches": true,
+        "dateMatches": true,
+        "thumbnailVisibleInSheet": true,
+        "thumbnailLinkInSheet": true,
+        "driveThumbnailMatches": true
+      },
+      {
+        "drop": "019",
+        "assetId": "MASK_016",
+        "metadataMatches": true,
+        "dateMatches": true,
+        "thumbnailVisibleInSheet": true,
+        "thumbnailLinkInSheet": true,
+        "driveThumbnailMatches": true
+      },
+      {
+        "drop": "020",
+        "assetId": "MASK_998",
+        "metadataMatches": true,
+        "dateMatches": true,
+        "thumbnailVisibleInSheet": true,
+        "thumbnailLinkInSheet": true,
+        "driveThumbnailMatches": true
+      },
+      {
+        "drop": "021",
+        "assetId": "MASK_999",
+        "metadataMatches": true,
+        "dateMatches": true,
+        "thumbnailVisibleInSheet": true,
+        "thumbnailLinkInSheet": true,
+        "driveThumbnailMatches": true
+      },
+      {
+        "drop": "022",
+        "assetId": "HDWR_027",
+        "metadataMatches": true,
+        "dateMatches": true,
+        "thumbnailVisibleInSheet": true,
+        "thumbnailLinkInSheet": true,
+        "driveThumbnailMatches": true
+      },
+      {
+        "drop": "023",
+        "assetId": "JWLR_004",
+        "metadataMatches": true,
+        "dateMatches": true,
+        "thumbnailVisibleInSheet": true,
+        "thumbnailLinkInSheet": true,
+        "driveThumbnailMatches": true
+      }
+    ],
+    "method": "Catalog fields compared with live Sheets values. All 21 embedded tracker thumbnails visually checked. Drive thumbnail MD5 hashes match local source files."
+  },
+  "productPages": {
+    "checks": [
+      {
+        "name": "Twenty-one cards on the review deck",
+        "pass": true
+      },
+      {
+        "name": "DRIFTER homepage link",
+        "pass": true
+      },
+      {
+        "name": "DRIFTER product link",
+        "pass": true
+      },
+      {
+        "name": "DUSTWALK homepage link",
+        "pass": true
+      },
+      {
+        "name": "DUSTWALK product link",
+        "pass": true
+      },
+      {
+        "name": "FACET homepage link",
+        "pass": true
+      },
+      {
+        "name": "FACET product link",
+        "pass": true
+      },
+      {
+        "name": "GRIN homepage link",
+        "pass": true
+      },
+      {
+        "name": "GRIN product link",
+        "pass": true
+      },
+      {
+        "name": "ARR MATEY homepage link",
+        "pass": true
+      },
+      {
+        "name": "ARR MATEY product link",
+        "pass": true
+      },
+      {
+        "name": "RIPPLE homepage link",
+        "pass": true
+      },
+      {
+        "name": "RIPPLE product link",
+        "pass": true
+      },
+      {
+        "name": "RELAY homepage link",
+        "pass": true
+      },
+      {
+        "name": "RELAY product link",
+        "pass": true
+      },
+      {
+        "name": "ALTITUDE homepage link",
+        "pass": true
+      },
+      {
+        "name": "ALTITUDE product link",
+        "pass": true
+      },
+      {
+        "name": "NIGHTPOET homepage link",
+        "pass": true
+      },
+      {
+        "name": "NIGHTPOET product link",
+        "pass": true
+      },
+      {
+        "name": "NORTHBOUND homepage link",
+        "pass": true
+      },
+      {
+        "name": "NORTHBOUND product link",
+        "pass": true
+      },
+      {
+        "name": "PROXY homepage link",
+        "pass": true
+      },
+      {
+        "name": "PROXY product link",
+        "pass": true
+      },
+      {
+        "name": "AFTERHOURS homepage link",
+        "pass": true
+      },
+      {
+        "name": "AFTERHOURS product link",
+        "pass": true
+      },
+      {
+        "name": "REDSHIFT homepage link",
+        "pass": true
+      },
+      {
+        "name": "REDSHIFT product link",
+        "pass": true
+      },
+      {
+        "name": "NIGHTSHIFT homepage link",
+        "pass": true
+      },
+      {
+        "name": "NIGHTSHIFT product link",
+        "pass": true
+      },
+      {
+        "name": "HOMEBASE homepage link",
+        "pass": true
+      },
+      {
+        "name": "HOMEBASE product link",
+        "pass": true
+      },
+      {
+        "name": "LOWTIDE homepage link",
+        "pass": true
+      },
+      {
+        "name": "LOWTIDE product link",
+        "pass": true
+      },
+      {
+        "name": "HUSH homepage link",
+        "pass": true
+      },
+      {
+        "name": "HUSH product link",
+        "pass": true
+      },
+      {
+        "name": "DUSTSIGNAL homepage link",
+        "pass": true
+      },
+      {
+        "name": "DUSTSIGNAL product link",
+        "pass": true
+      },
+      {
+        "name": "FACELESS homepage link",
+        "pass": true
+      },
+      {
+        "name": "FACELESS product link",
+        "pass": true
+      },
+      {
+        "name": "MONSOON homepage link",
+        "pass": true
+      },
+      {
+        "name": "MONSOON product link",
+        "pass": true
+      },
+      {
+        "name": "RESONANCE homepage link",
+        "pass": true
+      },
+      {
+        "name": "RESONANCE product link",
+        "pass": true
+      },
+      {
+        "name": "DRIFTER homepage Collect pairing",
+        "pass": true
+      },
+      {
+        "name": "DRIFTER spin image loads",
+        "pass": true
+      },
+      {
+        "name": "DRIFTER desktop layout",
+        "pass": true
+      },
+      {
+        "name": "DRIFTER Coming soon",
+        "pass": true
+      },
+      {
+        "name": "DRIFTER Store pairing",
+        "pass": true
+      },
+      {
+        "name": "DRIFTER desktop animation plays",
+        "pass": true
+      },
+      {
+        "name": "DRIFTER landscape film",
+        "pass": true
+      },
+      {
+        "name": "DRIFTER wide film streams",
+        "pass": true
+      },
+      {
+        "name": "DRIFTER tall film streams",
+        "pass": true
+      },
+      {
+        "name": "DRIFTER spin interaction",
+        "pass": true
+      },
+      {
+        "name": "DRIFTER no lifestyle on desktop",
+        "pass": true
+      },
+      {
+        "name": "DUSTWALK homepage Collect pairing",
+        "pass": true
+      },
+      {
+        "name": "DUSTWALK spin image loads",
+        "pass": true
+      },
+      {
+        "name": "DUSTWALK desktop layout",
+        "pass": true
+      },
+      {
+        "name": "DUSTWALK Coming soon",
+        "pass": true
+      },
+      {
+        "name": "DUSTWALK Store pairing",
+        "pass": true
+      },
+      {
+        "name": "DUSTWALK desktop animation plays",
+        "pass": true
+      },
+      {
+        "name": "DUSTWALK landscape film",
+        "pass": true
+      },
+      {
+        "name": "DUSTWALK wide film streams",
+        "pass": true
+      },
+      {
+        "name": "DUSTWALK tall film streams",
+        "pass": true
+      },
+      {
+        "name": "DUSTWALK spin interaction",
+        "pass": true
+      },
+      {
+        "name": "DUSTWALK no lifestyle on desktop",
+        "pass": true
+      },
+      {
+        "name": "FACET homepage Collect pairing",
+        "pass": true
+      },
+      {
+        "name": "FACET spin image loads",
+        "pass": true
+      },
+      {
+        "name": "FACET desktop layout",
+        "pass": true
+      },
+      {
+        "name": "FACET Coming soon",
+        "pass": true
+      },
+      {
+        "name": "FACET Store pairing",
+        "pass": true
+      },
+      {
+        "name": "FACET desktop animation plays",
+        "pass": true
+      },
+      {
+        "name": "FACET landscape film",
+        "pass": true
+      },
+      {
+        "name": "FACET wide film streams",
+        "pass": true
+      },
+      {
+        "name": "FACET tall film streams",
+        "pass": true
+      },
+      {
+        "name": "FACET spin interaction",
+        "pass": true
+      },
+      {
+        "name": "FACET no lifestyle on desktop",
+        "pass": true
+      },
+      {
+        "name": "GRIN homepage Collect pairing",
+        "pass": true
+      },
+      {
+        "name": "GRIN spin image loads",
+        "pass": true
+      },
+      {
+        "name": "GRIN desktop layout",
+        "pass": true
+      },
+      {
+        "name": "GRIN Coming soon",
+        "pass": true
+      },
+      {
+        "name": "GRIN Store pairing",
+        "pass": true
+      },
+      {
+        "name": "GRIN desktop animation plays",
+        "pass": true
+      },
+      {
+        "name": "GRIN landscape film",
+        "pass": true
+      },
+      {
+        "name": "GRIN wide film streams",
+        "pass": true
+      },
+      {
+        "name": "GRIN tall film streams",
+        "pass": true
+      },
+      {
+        "name": "GRIN spin interaction",
+        "pass": true
+      },
+      {
+        "name": "GRIN no lifestyle on desktop",
+        "pass": true
+      },
+      {
+        "name": "ARR MATEY homepage Collect pairing",
+        "pass": true
+      },
+      {
+        "name": "ARR MATEY spin image loads",
+        "pass": true
+      },
+      {
+        "name": "ARR MATEY desktop layout",
+        "pass": true
+      },
+      {
+        "name": "ARR MATEY Coming soon",
+        "pass": true
+      },
+      {
+        "name": "ARR MATEY Store pairing",
+        "pass": true
+      },
+      {
+        "name": "ARR MATEY desktop animation plays",
+        "pass": true
+      },
+      {
+        "name": "ARR MATEY landscape film",
+        "pass": true
+      },
+      {
+        "name": "ARR MATEY wide film streams",
+        "pass": true
+      },
+      {
+        "name": "ARR MATEY tall film streams",
+        "pass": true
+      },
+      {
+        "name": "ARR MATEY spin interaction",
+        "pass": true
+      },
+      {
+        "name": "ARR MATEY no lifestyle on desktop",
+        "pass": true
+      },
+      {
+        "name": "RIPPLE homepage Collect pairing",
+        "pass": true
+      },
+      {
+        "name": "RIPPLE spin image loads",
+        "pass": true
+      },
+      {
+        "name": "RIPPLE desktop layout",
+        "pass": true
+      },
+      {
+        "name": "RIPPLE Coming soon",
+        "pass": true
+      },
+      {
+        "name": "RIPPLE Store pairing",
+        "pass": true
+      },
+      {
+        "name": "RIPPLE desktop animation plays",
+        "pass": true
+      },
+      {
+        "name": "RIPPLE landscape film",
+        "pass": true
+      },
+      {
+        "name": "RIPPLE wide film streams",
+        "pass": true
+      },
+      {
+        "name": "RIPPLE tall film streams",
+        "pass": true
+      },
+      {
+        "name": "RIPPLE spin interaction",
+        "pass": true
+      },
+      {
+        "name": "RIPPLE no lifestyle on desktop",
+        "pass": true
+      },
+      {
+        "name": "RELAY homepage Collect pairing",
+        "pass": true
+      },
+      {
+        "name": "RELAY spin image loads",
+        "pass": true
+      },
+      {
+        "name": "RELAY desktop layout",
+        "pass": true
+      },
+      {
+        "name": "RELAY Coming soon",
+        "pass": true
+      },
+      {
+        "name": "RELAY Store pairing",
+        "pass": true
+      },
+      {
+        "name": "RELAY desktop animation plays",
+        "pass": true
+      },
+      {
+        "name": "RELAY landscape film",
+        "pass": true
+      },
+      {
+        "name": "RELAY wide film streams",
+        "pass": true
+      },
+      {
+        "name": "RELAY tall film streams",
+        "pass": true
+      },
+      {
+        "name": "RELAY spin interaction",
+        "pass": true
+      },
+      {
+        "name": "RELAY no lifestyle on desktop",
+        "pass": true
+      },
+      {
+        "name": "ALTITUDE homepage Collect pairing",
+        "pass": true
+      },
+      {
+        "name": "ALTITUDE spin image loads",
+        "pass": true
+      },
+      {
+        "name": "ALTITUDE desktop layout",
+        "pass": true
+      },
+      {
+        "name": "ALTITUDE Coming soon",
+        "pass": true
+      },
+      {
+        "name": "ALTITUDE Store pairing",
+        "pass": true
+      },
+      {
+        "name": "ALTITUDE desktop animation plays",
+        "pass": true
+      },
+      {
+        "name": "ALTITUDE landscape film",
+        "pass": true
+      },
+      {
+        "name": "ALTITUDE wide film streams",
+        "pass": true
+      },
+      {
+        "name": "ALTITUDE tall film streams",
+        "pass": true
+      },
+      {
+        "name": "ALTITUDE spin interaction",
+        "pass": true
+      },
+      {
+        "name": "ALTITUDE no lifestyle on desktop",
+        "pass": true
+      },
+      {
+        "name": "NIGHTPOET homepage Collect pairing",
+        "pass": true
+      },
+      {
+        "name": "NIGHTPOET spin image loads",
+        "pass": true
+      },
+      {
+        "name": "NIGHTPOET desktop layout",
+        "pass": true
+      },
+      {
+        "name": "NIGHTPOET Coming soon",
+        "pass": true
+      },
+      {
+        "name": "NIGHTPOET Store pairing",
+        "pass": true
+      },
+      {
+        "name": "NIGHTPOET desktop animation plays",
+        "pass": true
+      },
+      {
+        "name": "NIGHTPOET landscape film",
+        "pass": true
+      },
+      {
+        "name": "NIGHTPOET wide film streams",
+        "pass": true
+      },
+      {
+        "name": "NIGHTPOET tall film streams",
+        "pass": true
+      },
+      {
+        "name": "NIGHTPOET spin interaction",
+        "pass": true
+      },
+      {
+        "name": "NIGHTPOET no lifestyle on desktop",
+        "pass": true
+      },
+      {
+        "name": "NORTHBOUND homepage Collect pairing",
+        "pass": true
+      },
+      {
+        "name": "NORTHBOUND spin image loads",
+        "pass": true
+      },
+      {
+        "name": "NORTHBOUND desktop layout",
+        "pass": true
+      },
+      {
+        "name": "NORTHBOUND Coming soon",
+        "pass": true
+      },
+      {
+        "name": "NORTHBOUND Store pairing",
+        "pass": true
+      },
+      {
+        "name": "NORTHBOUND desktop animation plays",
+        "pass": true
+      },
+      {
+        "name": "NORTHBOUND landscape film",
+        "pass": true
+      },
+      {
+        "name": "NORTHBOUND wide film streams",
+        "pass": true
+      },
+      {
+        "name": "NORTHBOUND tall film streams",
+        "pass": true
+      },
+      {
+        "name": "NORTHBOUND spin interaction",
+        "pass": true
+      },
+      {
+        "name": "NORTHBOUND no lifestyle on desktop",
+        "pass": true
+      },
+      {
+        "name": "PROXY homepage Collect pairing",
+        "pass": true
+      },
+      {
+        "name": "PROXY spin image loads",
+        "pass": true
+      },
+      {
+        "name": "PROXY desktop layout",
+        "pass": true
+      },
+      {
+        "name": "PROXY Coming soon",
+        "pass": true
+      },
+      {
+        "name": "PROXY Store pairing",
+        "pass": true
+      },
+      {
+        "name": "PROXY desktop animation plays",
+        "pass": true
+      },
+      {
+        "name": "PROXY landscape film",
+        "pass": true
+      },
+      {
+        "name": "PROXY wide film streams",
+        "pass": true
+      },
+      {
+        "name": "PROXY tall film streams",
+        "pass": true
+      },
+      {
+        "name": "PROXY spin interaction",
+        "pass": true
+      },
+      {
+        "name": "PROXY no lifestyle on desktop",
+        "pass": true
+      },
+      {
+        "name": "AFTERHOURS homepage Collect pairing",
+        "pass": true
+      },
+      {
+        "name": "AFTERHOURS spin image loads",
+        "pass": true
+      },
+      {
+        "name": "AFTERHOURS desktop layout",
+        "pass": true
+      },
+      {
+        "name": "AFTERHOURS Coming soon",
+        "pass": true
+      },
+      {
+        "name": "AFTERHOURS Store pairing",
+        "pass": true
+      },
+      {
+        "name": "AFTERHOURS desktop animation plays",
+        "pass": true
+      },
+      {
+        "name": "AFTERHOURS landscape film",
+        "pass": true
+      },
+      {
+        "name": "AFTERHOURS wide film streams",
+        "pass": true
+      },
+      {
+        "name": "AFTERHOURS tall film streams",
+        "pass": true
+      },
+      {
+        "name": "AFTERHOURS spin interaction",
+        "pass": true
+      },
+      {
+        "name": "AFTERHOURS no lifestyle on desktop",
+        "pass": true
+      },
+      {
+        "name": "REDSHIFT homepage Collect pairing",
+        "pass": true
+      },
+      {
+        "name": "REDSHIFT spin image loads",
+        "pass": true
+      },
+      {
+        "name": "REDSHIFT desktop layout",
+        "pass": true
+      },
+      {
+        "name": "REDSHIFT Coming soon",
+        "pass": true
+      },
+      {
+        "name": "REDSHIFT Store pairing",
+        "pass": true
+      },
+      {
+        "name": "REDSHIFT desktop animation plays",
+        "pass": true
+      },
+      {
+        "name": "REDSHIFT landscape film",
+        "pass": true
+      },
+      {
+        "name": "REDSHIFT wide film streams",
+        "pass": true
+      },
+      {
+        "name": "REDSHIFT tall film streams",
+        "pass": true
+      },
+      {
+        "name": "REDSHIFT spin interaction",
+        "pass": true
+      },
+      {
+        "name": "REDSHIFT no lifestyle on desktop",
+        "pass": true
+      },
+      {
+        "name": "NIGHTSHIFT homepage Collect pairing",
+        "pass": true
+      },
+      {
+        "name": "NIGHTSHIFT spin image loads",
+        "pass": true
+      },
+      {
+        "name": "NIGHTSHIFT desktop layout",
+        "pass": true
+      },
+      {
+        "name": "NIGHTSHIFT Coming soon",
+        "pass": true
+      },
+      {
+        "name": "NIGHTSHIFT Store pairing",
+        "pass": true
+      },
+      {
+        "name": "NIGHTSHIFT desktop animation plays",
+        "pass": true
+      },
+      {
+        "name": "NIGHTSHIFT landscape film",
+        "pass": true
+      },
+      {
+        "name": "NIGHTSHIFT wide film streams",
+        "pass": true
+      },
+      {
+        "name": "NIGHTSHIFT tall film streams",
+        "pass": true
+      },
+      {
+        "name": "NIGHTSHIFT spin interaction",
+        "pass": true
+      },
+      {
+        "name": "NIGHTSHIFT no lifestyle on desktop",
+        "pass": true
+      },
+      {
+        "name": "HOMEBASE homepage Collect pairing",
+        "pass": true
+      },
+      {
+        "name": "HOMEBASE spin image loads",
+        "pass": true
+      },
+      {
+        "name": "HOMEBASE desktop layout",
+        "pass": true
+      },
+      {
+        "name": "HOMEBASE Coming soon",
+        "pass": true
+      },
+      {
+        "name": "HOMEBASE Store pairing",
+        "pass": true
+      },
+      {
+        "name": "HOMEBASE desktop animation plays",
+        "pass": true
+      },
+      {
+        "name": "HOMEBASE landscape film",
+        "pass": true
+      },
+      {
+        "name": "HOMEBASE wide film streams",
+        "pass": true
+      },
+      {
+        "name": "HOMEBASE tall film streams",
+        "pass": true
+      },
+      {
+        "name": "HOMEBASE spin interaction",
+        "pass": true
+      },
+      {
+        "name": "HOMEBASE no lifestyle on desktop",
+        "pass": true
+      },
+      {
+        "name": "LOWTIDE homepage Collect pairing",
+        "pass": true
+      },
+      {
+        "name": "LOWTIDE spin image loads",
+        "pass": true
+      },
+      {
+        "name": "LOWTIDE desktop layout",
+        "pass": true
+      },
+      {
+        "name": "LOWTIDE Coming soon",
+        "pass": true
+      },
+      {
+        "name": "LOWTIDE Store pairing",
+        "pass": true
+      },
+      {
+        "name": "LOWTIDE desktop animation plays",
+        "pass": true
+      },
+      {
+        "name": "LOWTIDE landscape film",
+        "pass": true
+      },
+      {
+        "name": "LOWTIDE wide film streams",
+        "pass": true
+      },
+      {
+        "name": "LOWTIDE tall film streams",
+        "pass": true
+      },
+      {
+        "name": "LOWTIDE spin interaction",
+        "pass": true
+      },
+      {
+        "name": "LOWTIDE no lifestyle on desktop",
+        "pass": true
+      },
+      {
+        "name": "HUSH homepage Collect pairing",
+        "pass": true
+      },
+      {
+        "name": "HUSH spin image loads",
+        "pass": true
+      },
+      {
+        "name": "HUSH desktop layout",
+        "pass": true
+      },
+      {
+        "name": "HUSH Coming soon",
+        "pass": true
+      },
+      {
+        "name": "HUSH Store pairing",
+        "pass": true
+      },
+      {
+        "name": "HUSH desktop animation plays",
+        "pass": true
+      },
+      {
+        "name": "HUSH landscape film",
+        "pass": true
+      },
+      {
+        "name": "HUSH wide film streams",
+        "pass": true
+      },
+      {
+        "name": "HUSH tall film streams",
+        "pass": true
+      },
+      {
+        "name": "HUSH spin interaction",
+        "pass": true
+      },
+      {
+        "name": "HUSH no lifestyle on desktop",
+        "pass": true
+      },
+      {
+        "name": "DUSTSIGNAL homepage Collect pairing",
+        "pass": true
+      },
+      {
+        "name": "DUSTSIGNAL spin image loads",
+        "pass": true
+      },
+      {
+        "name": "DUSTSIGNAL desktop layout",
+        "pass": true
+      },
+      {
+        "name": "DUSTSIGNAL Coming soon",
+        "pass": true
+      },
+      {
+        "name": "DUSTSIGNAL Store pairing",
+        "pass": true
+      },
+      {
+        "name": "DUSTSIGNAL desktop animation plays",
+        "pass": true
+      },
+      {
+        "name": "DUSTSIGNAL landscape film",
+        "pass": true
+      },
+      {
+        "name": "DUSTSIGNAL wide film streams",
+        "pass": true
+      },
+      {
+        "name": "DUSTSIGNAL tall film streams",
+        "pass": true
+      },
+      {
+        "name": "DUSTSIGNAL spin interaction",
+        "pass": true
+      },
+      {
+        "name": "DUSTSIGNAL no lifestyle on desktop",
+        "pass": true
+      },
+      {
+        "name": "FACELESS homepage Collect pairing",
+        "pass": true
+      },
+      {
+        "name": "FACELESS spin image loads",
+        "pass": true
+      },
+      {
+        "name": "FACELESS desktop layout",
+        "pass": true
+      },
+      {
+        "name": "FACELESS Coming soon",
+        "pass": true
+      },
+      {
+        "name": "FACELESS Store pairing",
+        "pass": true
+      },
+      {
+        "name": "FACELESS desktop animation plays",
+        "pass": true
+      },
+      {
+        "name": "FACELESS landscape film",
+        "pass": true
+      },
+      {
+        "name": "FACELESS wide film streams",
+        "pass": true
+      },
+      {
+        "name": "FACELESS tall film streams",
+        "pass": true
+      },
+      {
+        "name": "FACELESS spin interaction",
+        "pass": true
+      },
+      {
+        "name": "FACELESS no lifestyle on desktop",
+        "pass": true
+      },
+      {
+        "name": "MONSOON homepage Collect pairing",
+        "pass": true
+      },
+      {
+        "name": "MONSOON spin image loads",
+        "pass": true
+      },
+      {
+        "name": "MONSOON desktop layout",
+        "pass": true
+      },
+      {
+        "name": "MONSOON Coming soon",
+        "pass": true
+      },
+      {
+        "name": "MONSOON Store pairing",
+        "pass": true
+      },
+      {
+        "name": "MONSOON desktop animation plays",
+        "pass": true
+      },
+      {
+        "name": "MONSOON landscape film",
+        "pass": true
+      },
+      {
+        "name": "MONSOON wide film streams",
+        "pass": true
+      },
+      {
+        "name": "MONSOON tall film streams",
+        "pass": true
+      },
+      {
+        "name": "MONSOON spin interaction",
+        "pass": true
+      },
+      {
+        "name": "MONSOON no lifestyle on desktop",
+        "pass": true
+      },
+      {
+        "name": "RESONANCE homepage Collect pairing",
+        "pass": true
+      },
+      {
+        "name": "RESONANCE spin image loads",
+        "pass": true
+      },
+      {
+        "name": "RESONANCE desktop layout",
+        "pass": true
+      },
+      {
+        "name": "RESONANCE Coming soon",
+        "pass": true
+      },
+      {
+        "name": "RESONANCE Store pairing",
+        "pass": true
+      },
+      {
+        "name": "RESONANCE desktop animation plays",
+        "pass": true
+      },
+      {
+        "name": "RESONANCE landscape film",
+        "pass": true
+      },
+      {
+        "name": "RESONANCE wide film streams",
+        "pass": true
+      },
+      {
+        "name": "RESONANCE tall film streams",
+        "pass": true
+      },
+      {
+        "name": "RESONANCE spin interaction",
+        "pass": true
+      },
+      {
+        "name": "RESONANCE no lifestyle on desktop",
+        "pass": true
+      },
+      {
+        "name": "DRIFTER phone layout",
+        "pass": true
+      },
+      {
+        "name": "DRIFTER mobile animation plays",
+        "pass": true
+      },
+      {
+        "name": "DRIFTER portrait film",
+        "pass": true
+      },
+      {
+        "name": "DRIFTER no lifestyle on phone",
+        "pass": true
+      },
+      {
+        "name": "DUSTWALK phone layout",
+        "pass": true
+      },
+      {
+        "name": "DUSTWALK mobile animation plays",
+        "pass": true
+      },
+      {
+        "name": "DUSTWALK portrait film",
+        "pass": true
+      },
+      {
+        "name": "DUSTWALK no lifestyle on phone",
+        "pass": true
+      },
+      {
+        "name": "FACET phone layout",
+        "pass": true
+      },
+      {
+        "name": "FACET mobile animation plays",
+        "pass": true
+      },
+      {
+        "name": "FACET portrait film",
+        "pass": true
+      },
+      {
+        "name": "FACET no lifestyle on phone",
+        "pass": true
+      },
+      {
+        "name": "GRIN phone layout",
+        "pass": true
+      },
+      {
+        "name": "GRIN mobile animation plays",
+        "pass": true
+      },
+      {
+        "name": "GRIN portrait film",
+        "pass": true
+      },
+      {
+        "name": "GRIN no lifestyle on phone",
+        "pass": true
+      },
+      {
+        "name": "ARR MATEY phone layout",
+        "pass": true
+      },
+      {
+        "name": "ARR MATEY mobile animation plays",
+        "pass": true
+      },
+      {
+        "name": "ARR MATEY portrait film",
+        "pass": true
+      },
+      {
+        "name": "ARR MATEY no lifestyle on phone",
+        "pass": true
+      },
+      {
+        "name": "RIPPLE phone layout",
+        "pass": true
+      },
+      {
+        "name": "RIPPLE mobile animation plays",
+        "pass": true
+      },
+      {
+        "name": "RIPPLE portrait film",
+        "pass": true
+      },
+      {
+        "name": "RIPPLE no lifestyle on phone",
+        "pass": true
+      },
+      {
+        "name": "RELAY phone layout",
+        "pass": true
+      },
+      {
+        "name": "RELAY mobile animation plays",
+        "pass": true
+      },
+      {
+        "name": "RELAY portrait film",
+        "pass": true
+      },
+      {
+        "name": "RELAY no lifestyle on phone",
+        "pass": true
+      },
+      {
+        "name": "ALTITUDE phone layout",
+        "pass": true
+      },
+      {
+        "name": "ALTITUDE mobile animation plays",
+        "pass": true
+      },
+      {
+        "name": "ALTITUDE portrait film",
+        "pass": true
+      },
+      {
+        "name": "ALTITUDE no lifestyle on phone",
+        "pass": true
+      },
+      {
+        "name": "NIGHTPOET phone layout",
+        "pass": true
+      },
+      {
+        "name": "NIGHTPOET mobile animation plays",
+        "pass": true
+      },
+      {
+        "name": "NIGHTPOET portrait film",
+        "pass": true
+      },
+      {
+        "name": "NIGHTPOET no lifestyle on phone",
+        "pass": true
+      },
+      {
+        "name": "NORTHBOUND phone layout",
+        "pass": true
+      },
+      {
+        "name": "NORTHBOUND mobile animation plays",
+        "pass": true
+      },
+      {
+        "name": "NORTHBOUND portrait film",
+        "pass": true
+      },
+      {
+        "name": "NORTHBOUND no lifestyle on phone",
+        "pass": true
+      },
+      {
+        "name": "PROXY phone layout",
+        "pass": true
+      },
+      {
+        "name": "PROXY mobile animation plays",
+        "pass": true
+      },
+      {
+        "name": "PROXY portrait film",
+        "pass": true
+      },
+      {
+        "name": "PROXY no lifestyle on phone",
+        "pass": true
+      },
+      {
+        "name": "AFTERHOURS phone layout",
+        "pass": true
+      },
+      {
+        "name": "AFTERHOURS mobile animation plays",
+        "pass": true
+      },
+      {
+        "name": "AFTERHOURS portrait film",
+        "pass": true
+      },
+      {
+        "name": "AFTERHOURS no lifestyle on phone",
+        "pass": true
+      },
+      {
+        "name": "REDSHIFT phone layout",
+        "pass": true
+      },
+      {
+        "name": "REDSHIFT mobile animation plays",
+        "pass": true
+      },
+      {
+        "name": "REDSHIFT portrait film",
+        "pass": true
+      },
+      {
+        "name": "REDSHIFT no lifestyle on phone",
+        "pass": true
+      },
+      {
+        "name": "NIGHTSHIFT phone layout",
+        "pass": true
+      },
+      {
+        "name": "NIGHTSHIFT mobile animation plays",
+        "pass": true
+      },
+      {
+        "name": "NIGHTSHIFT portrait film",
+        "pass": true
+      },
+      {
+        "name": "NIGHTSHIFT no lifestyle on phone",
+        "pass": true
+      },
+      {
+        "name": "HOMEBASE phone layout",
+        "pass": true
+      },
+      {
+        "name": "HOMEBASE mobile animation plays",
+        "pass": true
+      },
+      {
+        "name": "HOMEBASE portrait film",
+        "pass": true
+      },
+      {
+        "name": "HOMEBASE no lifestyle on phone",
+        "pass": true
+      },
+      {
+        "name": "LOWTIDE phone layout",
+        "pass": true
+      },
+      {
+        "name": "LOWTIDE mobile animation plays",
+        "pass": true
+      },
+      {
+        "name": "LOWTIDE portrait film",
+        "pass": true
+      },
+      {
+        "name": "LOWTIDE no lifestyle on phone",
+        "pass": true
+      },
+      {
+        "name": "HUSH phone layout",
+        "pass": true
+      },
+      {
+        "name": "HUSH mobile animation plays",
+        "pass": true
+      },
+      {
+        "name": "HUSH portrait film",
+        "pass": true
+      },
+      {
+        "name": "HUSH no lifestyle on phone",
+        "pass": true
+      },
+      {
+        "name": "DUSTSIGNAL phone layout",
+        "pass": true
+      },
+      {
+        "name": "DUSTSIGNAL mobile animation plays",
+        "pass": true
+      },
+      {
+        "name": "DUSTSIGNAL portrait film",
+        "pass": true
+      },
+      {
+        "name": "DUSTSIGNAL no lifestyle on phone",
+        "pass": true
+      },
+      {
+        "name": "FACELESS phone layout",
+        "pass": true
+      },
+      {
+        "name": "FACELESS mobile animation plays",
+        "pass": true
+      },
+      {
+        "name": "FACELESS portrait film",
+        "pass": true
+      },
+      {
+        "name": "FACELESS no lifestyle on phone",
+        "pass": true
+      },
+      {
+        "name": "MONSOON phone layout",
+        "pass": true
+      },
+      {
+        "name": "MONSOON mobile animation plays",
+        "pass": true
+      },
+      {
+        "name": "MONSOON portrait film",
+        "pass": true
+      },
+      {
+        "name": "MONSOON no lifestyle on phone",
+        "pass": true
+      },
+      {
+        "name": "RESONANCE phone layout",
+        "pass": true
+      },
+      {
+        "name": "RESONANCE mobile animation plays",
+        "pass": true
+      },
+      {
+        "name": "RESONANCE portrait film",
+        "pass": true
+      },
+      {
+        "name": "RESONANCE no lifestyle on phone",
+        "pass": true
+      },
+      {
+        "name": "Standalone DRIFTER turntable",
+        "pass": true
+      },
+      {
+        "name": "Standalone DRIFTER animation",
+        "pass": true
+      },
+      {
+        "name": "Standalone DRIFTER no lifestyle",
+        "pass": true
+      },
+      {
+        "name": "No browser exceptions",
+        "pass": true,
+        "detail": []
+      }
+    ],
+    "errors": [],
+    "viewports": {
+      "desktop": [
+        1440,
+        1000
+      ],
+      "mobile": [
+        390,
+        844
+      ]
+    },
+    "note": "Verified on a production Next.js build. Each desktop/mobile video was played and its decoded frames and advancing playback time checked."
+  },
+  "media": {
+    "files": 1785,
+    "reconstruction": "All 1,785 files reconstructed in an isolated directory and SHA-256 verified.",
+    "spinFramesPerDrop": 72,
+    "lifestyleImagesOnProductPages": 0
+  },
+  "build": {
+    "result": "passed",
+    "typeScript": "passed"
+  },
+  "tests": {
+    "result": "passed",
+    "coverage": "Drop queue, DRIFTER integration, existing marketplace behavior, shopping entrypoints and retired VIBESHIFT behavior."
+  },
+  "releaseStatus": {
+    "handoffReady": true,
+    "editionRegistration": "pending",
+    "exactLaunchTimes": "pending",
+    "productionDeployment": "pending"
+  }
+}

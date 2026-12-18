@@ -1,3 +1,4 @@
+import './prepare-drop-media.mjs';
 // Ensures only one `next dev` server runs against this repo at a time.
 //
 // Multiple concurrent dev servers share the same `.next/` directory and corrupt
