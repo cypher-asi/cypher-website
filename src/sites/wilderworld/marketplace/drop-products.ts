@@ -1,5 +1,6 @@
 import type { MarketProduct } from './catalog';
 import { FANG } from './marrow/drop';
+import { ROAM } from './drifter/drop';
 
 /**
  * Daily clothing drops that live on their own bespoke page rather than the shared
@@ -30,6 +31,7 @@ export function dropPriceCents(productId: string): number | undefined {
 const DROP_EDITION_QUANTITY: Record<string, number> = {
   'MAT-EYWR_016-sand': 100,
   [FANG.variantId]: FANG.editionTotal,
+  [ROAM.variantId]: ROAM.editionTotal,
 };
 
 /** The edition size for a drop variant, or undefined if it is not a drop variant. */
@@ -50,6 +52,24 @@ export function isRetiredDrop(variantId: string): boolean {
 }
 
 export const dropProducts: MarketProduct[] = [
+  {
+    id: ROAM.productId,
+    name: 'DRIFTER',
+    department: 'clothing',
+    subcategory: 'headwear',
+    description: ROAM.lore,
+    image: ROAM.media + '/catalog.png',
+    gallery: [ROAM.media + '/catalog.png'],
+    variants: [{ id: ROAM.variantId, name: 'Charcoal / Steel', image: ROAM.media + '/catalog.png', thumbnail: ROAM.media + '/thumbnail.webp', swatch: '#34302d', status: 'Available' }],
+    status: 'Available',
+    imageKind: 'product',
+    sourceAssets: [],
+    sourceIds: ['HDWR_047'],
+    priceCents: ROAM.priceCents,
+    brand: 'ROAM',
+    gender: 'Unisex',
+    href: ROAM.href,
+  },
   {
     id: FANG.productId,
     name: 'MARROW',

@@ -10,7 +10,10 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "postinstall": "node scripts/prepare-drop-media.mjs",
+    "prebuild": "node scripts/prepare-drop-media.mjs",
+    "prepare:drops": "node scripts/prepare-drop-media.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
