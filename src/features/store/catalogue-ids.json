@@ -10100,6 +10100,20 @@
       "editionId": "0xedf5a62bb3ad5824d65241736231b22576514dc2e50367942cdc46420d8e1726",
       "cap": 100,
       "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-HDWR_047-charcoal.json"
+    },
+    {
+      "sourceId": "FTWR_015",
+      "colorway": "MAT-FTWR_015-wiami-sand",
+      "editionId": "0x692d657b0c99975a374223b8df548f713ca4eca6217afc070a130459af0ffc23",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-FTWR_015-wiami-sand.json"
+    },
+    {
+      "sourceId": "HDWR_021",
+      "colorway": "MAT-HDWR_021-storm",
+      "editionId": "0xcb2da61dabfef2d6e83046d580aa14dc995d08839b56e23d86c1b5e5ded9e3a5",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-HDWR_021-storm.json"
     }
   ]
 }

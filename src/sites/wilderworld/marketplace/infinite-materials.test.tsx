@@ -10,7 +10,7 @@ import { resolveBagProduct } from '../accessories/useDemoBag';
 const navigation = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => navigation, usePathname: () => '/store' }));
 
-beforeEach(()=>{vi.stubEnv('NEXT_PUBLIC_DRIFTER_PREVIEW','0');vi.stubEnv('NEXT_PUBLIC_MARROW_PREVIEW','0');vi.stubEnv('NEXT_PUBLIC_WOKELEY_PREVIEW','0');localStorage.clear();sessionStorage.clear();window.history.replaceState(null,'','/store/browse');});
+beforeEach(()=>{vi.stubEnv('NEXT_PUBLIC_FACET_PREVIEW','0');vi.stubEnv('NEXT_PUBLIC_DUSTWALK_PREVIEW','0');vi.stubEnv('NEXT_PUBLIC_DRIFTER_PREVIEW','0');vi.stubEnv('NEXT_PUBLIC_MARROW_PREVIEW','0');vi.stubEnv('NEXT_PUBLIC_WOKELEY_PREVIEW','0');localStorage.clear();sessionStorage.clear();window.history.replaceState(null,'','/store/browse');});
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();});
 
 describe('continuous browsing and material selection',()=>{

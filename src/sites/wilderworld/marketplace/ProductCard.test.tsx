@@ -54,9 +54,9 @@ describe('collection card edition quantities', () => {
   });
 });
 
-// Vibeshift (EYWR_016) is retired to sold out; DRIFTER (HDWR_047) is the live drop.
+// Vibeshift/MARROW/DRIFTER/DUSTWALK are retired to sold out; FACET (HDWR_021) is the live drop.
 const retiredDrop = dropProducts.find(drop => drop.id === 'EYWR_016')!;
-const liveDrop = dropProducts.find(drop => drop.variants[0]?.id === 'MAT-HDWR_047-charcoal')!;
+const liveDrop = dropProducts.find(drop => drop.variants[0]?.id === 'MAT-HDWR_021-storm')!;
 
 describe('drop tile sold-out state', () => {
   it('shows a retired drop as sold out on the tile instead of a price', () => {
