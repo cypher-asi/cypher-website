@@ -44,7 +44,7 @@ export function dropEditionQuantity(variantId: string): number | undefined {
 // buy is disabled (UI via availability, and the checkout server-side), so they move to
 // the secondary market. Nothing is burned on chain; this just blocks the only mint
 // path, our checkout. Each day the prior drop's variant is added here.
-const RETIRED_DROP_VARIANTS = new Set<string>(['MAT-EYWR_016-sand']);
+const RETIRED_DROP_VARIANTS = new Set<string>(['MAT-EYWR_016-sand', 'MAT-HDWR_023-bone']);
 
 /** True when a drop variant is retired from sale (sold out, trade only). */
 export function isRetiredDrop(variantId: string): boolean {
