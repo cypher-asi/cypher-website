@@ -6,6 +6,7 @@ import { MarketHeader } from './MarketHeader';
 import { VibeshiftHero } from './wokeley/VibeshiftHero';
 import { FangHero } from './marrow/FangHero';
 import { RoamHero } from './drifter/RoamHero';
+import { RoamHero as DustwalkHero } from './dustwalk/RoamHero';
 export { MarketHeader } from './MarketHeader';
 
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -27,7 +28,7 @@ export function MarketplaceHome() {
   return <main className={styles.page}>
     <MarketHeader />
     {/* Daily 003 uses the featured slot. Earlier drop routes and retirement rules remain intact. */}
-    {process.env.NEXT_PUBLIC_DRIFTER_PREVIEW !== '0' ? <RoamHero /> : process.env.NEXT_PUBLIC_MARROW_PREVIEW !== '0' ? <FangHero /> : process.env.NEXT_PUBLIC_WOKELEY_PREVIEW === '0' ? <StoreDiscovery /> : <VibeshiftHero />}
+    {process.env.NEXT_PUBLIC_DUSTWALK_PREVIEW !== '0' ? <DustwalkHero /> : process.env.NEXT_PUBLIC_DRIFTER_PREVIEW !== '0' ? <RoamHero /> : process.env.NEXT_PUBLIC_MARROW_PREVIEW !== '0' ? <FangHero /> : process.env.NEXT_PUBLIC_WOKELEY_PREVIEW === '0' ? <StoreDiscovery /> : <VibeshiftHero />}
     <HomeProductCatalog />
   </main>;
 }
@@ -36,7 +37,7 @@ export function HomeProductCatalog({featuredProductId,featuredCard}:{featuredPro
   const density=useProductGridDensity();
   const products = useMemo(() => {
     const all = filterProducts(shopProducts, { sort: 'featured' });
-    const featured = [...(process.env.NEXT_PUBLIC_DRIFTER_PREVIEW !== '0' ? ['HDWR_047'] : []), 'HDWR_023', 'EYWR_016', ...homeProductIds].flatMap(id => all.find(product => product.id === id) ?? []);
+    const featured = [...(process.env.NEXT_PUBLIC_DUSTWALK_PREVIEW !== '0' ? ['FTWR_015'] : []), ...(process.env.NEXT_PUBLIC_DRIFTER_PREVIEW !== '0' ? ['HDWR_047'] : []), 'HDWR_023', 'EYWR_016', ...homeProductIds].flatMap(id => all.find(product => product.id === id) ?? []);
     const featuredIds = new Set(featured.map(product => product.id));
     return [...featured, ...all.filter(product => !featuredIds.has(product.id))].filter(product => !featuredCard || product.id !== featuredProductId);
   }, [featuredProductId, !!featuredCard]);

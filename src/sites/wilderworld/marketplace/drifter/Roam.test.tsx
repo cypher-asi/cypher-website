@@ -16,6 +16,7 @@ vi.mock('../../accessories/BagCheckout', () => ({
 }));
 const available = (remaining = 100) => ({ ok: true, json: async () => ({ total: 100, remaining }) });
 beforeEach(() => {
+  vi.stubEnv('NEXT_PUBLIC_DUSTWALK_PREVIEW', '0');
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(available()));
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
   vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
