@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { isRetiredDrop } from '../drop-products';
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight, Bookmark, Check, ChevronDown, ChevronRight, Maximize2, Minimize2, X } from 'lucide-react';
 import { Film, Edition, media } from './VibeshiftHero';
@@ -121,11 +122,12 @@ export default function VibeshiftProduct() {
   const root = useRef<HTMLElement>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [delivery, setDelivery] = useState<StoreOrderStatus | null>(null);
-  const [soldOut, setSoldOut] = useState(false);
+  const [soldOut, setSoldOut] = useState(isRetiredDrop(VARIANT_ID));
   useEffect(() => {
     if (root.current) return bindDropGallery(root.current);
   }, []);
   useEffect(() => {
+    if (isRetiredDrop(VARIANT_ID)) return;
     let active = true;
     fetch(`/api/store/drops/availability?productId=${PRODUCT_ID}&variantId=${VARIANT_ID}`)
       .then(response => (response.ok ? response.json() : null))
