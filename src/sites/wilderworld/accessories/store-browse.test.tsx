@@ -31,6 +31,7 @@ afterAll(() => {
 });
 
 beforeEach(() => {
+  vi.stubEnv('NEXT_PUBLIC_FACET_PREVIEW', '0');
   vi.stubEnv('NEXT_PUBLIC_DUSTWALK_PREVIEW', '0');
   vi.stubEnv('NEXT_PUBLIC_DRIFTER_PREVIEW', '0');
   vi.stubEnv('NEXT_PUBLIC_MARROW_PREVIEW', '0');

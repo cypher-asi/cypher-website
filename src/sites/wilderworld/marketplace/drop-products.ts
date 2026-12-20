@@ -2,6 +2,7 @@ import type { MarketProduct } from './catalog';
 import { FANG } from './marrow/drop';
 import { ROAM } from './drifter/drop';
 import { ROAM as DUSTWALK } from './dustwalk/drop';
+import { FANG as FACET } from './facet/drop';
 
 /**
  * Daily clothing drops that live on their own bespoke page rather than the shared
@@ -34,6 +35,7 @@ const DROP_EDITION_QUANTITY: Record<string, number> = {
   [FANG.variantId]: FANG.editionTotal,
   [ROAM.variantId]: ROAM.editionTotal,
   [DUSTWALK.variantId]: DUSTWALK.editionTotal,
+  [FACET.variantId]: FACET.editionTotal,
 };
 
 /** The edition size for a drop variant, or undefined if it is not a drop variant. */
@@ -46,7 +48,7 @@ export function dropEditionQuantity(variantId: string): number | undefined {
 // buy is disabled (UI via availability, and the checkout server-side), so they move to
 // the secondary market. Nothing is burned on chain; this just blocks the only mint
 // path, our checkout. Each day the prior drop's variant is added here.
-const RETIRED_DROP_VARIANTS = new Set<string>(['MAT-EYWR_016-sand', 'MAT-HDWR_023-bone', 'MAT-HDWR_047-charcoal']);
+const RETIRED_DROP_VARIANTS = new Set<string>(['MAT-EYWR_016-sand', 'MAT-HDWR_023-bone', 'MAT-HDWR_047-charcoal', 'MAT-FTWR_015-wiami-sand']);
 
 /** True when a drop variant is retired from sale (sold out, trade only). */
 export function isRetiredDrop(variantId: string): boolean {
@@ -54,6 +56,24 @@ export function isRetiredDrop(variantId: string): boolean {
 }
 
 export const dropProducts: MarketProduct[] = [
+  {
+    id: FACET.productId,
+    name: 'FACET',
+    department: 'clothing',
+    subcategory: 'headwear',
+    description: FACET.lore,
+    image: FACET.media + '/catalog.png',
+    gallery: [FACET.media + '/catalog.png'],
+    variants: [{ id: FACET.variantId, name: 'Storm / Black', image: FACET.media + '/catalog.png', thumbnail: FACET.media + '/thumbnail.webp', swatch: '#49535C', status: 'Available' }],
+    status: 'Available',
+    imageKind: 'product',
+    sourceAssets: [],
+    sourceIds: ['HDWR_021'],
+    priceCents: FACET.priceCents,
+    brand: 'FANG',
+    gender: 'Unisex',
+    href: FACET.href,
+  },
   {
     id: DUSTWALK.productId,
     name: 'DUSTWALK',

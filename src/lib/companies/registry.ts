@@ -532,6 +532,7 @@ export const PATH_TO_COMPANY: Record<string, CompanyKey> = {
   marrow: 'wilderworld',
   drifter: 'wilderworld',
   dustwalk: 'wilderworld',
+  facet: 'wilderworld',
   'drop-queue': 'wilderworld',
   ...(process.env.NEXT_PUBLIC_WOKELEY_PREVIEW === '1' ? { wokeley: 'wilderworld' as const } : {}),
   portfolio: 'wilderworld',

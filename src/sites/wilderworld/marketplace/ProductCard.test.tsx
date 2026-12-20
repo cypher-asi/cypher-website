@@ -54,9 +54,9 @@ describe('collection card edition quantities', () => {
   });
 });
 
-// Vibeshift/MARROW/DRIFTER are retired to sold out; DUSTWALK (FTWR_015) is the live drop.
+// Vibeshift/MARROW/DRIFTER/DUSTWALK are retired to sold out; FACET (HDWR_021) is the live drop.
 const retiredDrop = dropProducts.find(drop => drop.id === 'EYWR_016')!;
-const liveDrop = dropProducts.find(drop => drop.variants[0]?.id === 'MAT-FTWR_015-wiami-sand')!;
+const liveDrop = dropProducts.find(drop => drop.variants[0]?.id === 'MAT-HDWR_021-storm')!;
 
 describe('drop tile sold-out state', () => {
   it('shows a retired drop as sold out on the tile instead of a price', () => {
