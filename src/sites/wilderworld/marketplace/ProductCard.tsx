@@ -5,6 +5,7 @@ import { ArrowUpRight, Armchair, CarFront, Gem, Shirt } from 'lucide-react';
 import { productHref, featuredMaterial, subcategoryName, type MarketProduct } from './catalog';
 import { clothingStyleName } from './clothing-fit';
 import { getEditionQuantity } from './edition-quantities';
+import { useDropSupply } from './useDropSupply';
 import { isRetiredDrop } from './drop-products';
 import WildPriceQuote from './WildPriceQuote';
 import { websiteProductDescription } from './website-product-copy';
@@ -32,6 +33,11 @@ export function ProductImage({product,src,compact=false,emptyLabel='Image coming
 }
 
 
+function FinalQuantity({ productId, variantId, cap }: { productId: string; variantId: string; cap: number }) {
+  const { availability } = useDropSupply(productId, variantId, cap);
+  return <>{availability.total?.toLocaleString('en-US') ?? '—'}</>;
+}
+
 export function ProductCard({product,list=false,preferredFinish}:{product:MarketProduct;list?:boolean;preferredFinish?:string}) {
   const finish=preferredFinish?.toLowerCase()??'all';
   const preferred=finish!=='all'?product.variants.find(v=>v.name.toLowerCase()===finish):undefined;
@@ -47,7 +53,9 @@ export function ProductCard({product,list=false,preferredFinish}:{product:Market
       {list&&<p className={styles.listDescription}>{websiteProductDescription(product)}</p>}
       <div className={styles.productBottom}><span className={styles.productPrice}>{soldOut?<span className={styles.release}>Sold out</span>:product.priceCents!==null?<><strong title="USD price for one selected finish.">${(product.priceCents/100).toFixed(product.priceCents%100?2:0)}</strong><WildPriceQuote usdCents={product.priceCents} compact/></>:<span className={styles.release}>{product.status==='Existing collectible'?'Existing collectible':product.status==='Source candidate'?'Coming soon':'Coming soon'}</span>}</span><ArrowUpRight size={16} aria-hidden/></div>
       <dl className={styles.cardStock} aria-label={`${choice?.name??'Selected variant'} edition supply`}>
-        <div title="Edition supply for the displayed finish, capped on chain."><dt>Quantity</dt><dd>{quantity?.toLocaleString('en-US')??'—'}</dd></div>
+        <div title={soldOut ? "Final minted supply" : "Edition supply for the displayed finish, capped on chain."}><dt>Quantity</dt><dd>{soldOut && choice && quantity !== null
+          ? <FinalQuantity key={choice.id} productId={product.id} variantId={choice.id} cap={quantity}/>
+          : quantity?.toLocaleString('en-US')??'—'}</dd></div>
       </dl>
     </div>
   </article>;

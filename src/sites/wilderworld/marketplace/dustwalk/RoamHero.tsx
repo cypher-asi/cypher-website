@@ -11,11 +11,11 @@ import { useRoamAvailability, type RoamAvailability } from './useRoamAvailabilit
 export function RoamEdition({ product = false, availability }: { product?: boolean; availability: RoamAvailability }) {
   const { total, remaining } = availability;
   return <div className={product ? `${styles.stock} ${styles.purchase}` : styles.stock}
-    role="group" aria-label={product ? 'Edition availability' : remaining === null ? `Limited edition of ${total}; availability pending` : `${remaining} remaining out of an edition of ${total}`}
-    style={{ '--left': `${remaining === null ? 0 : remaining / total * 100}%` } as CSSProperties}>
-    {product && <span className={styles.stat}>Edition <span className={styles.figure}>{total}</span></span>}
+    role="group" aria-label={product ? 'Edition availability' : total === null ? 'Sold out' : remaining === null ? `Limited edition of ${total}; availability pending` : `${remaining} remaining out of an edition of ${total}`}
+    style={{ '--left': `${remaining === null || !total ? 0 : remaining / total * 100}%` } as CSSProperties}>
+    {product && <span className={styles.stat}>Edition <span className={styles.figure}>{total ?? '—'}</span></span>}
     <span className={styles.stat}>Remaining <span className={styles.figure}>
-      {remaining ?? '—'}{!product && <span className={styles.secondary}> / {total}</span>}
+      {remaining ?? '—'}{!product && <span className={styles.secondary}> / {total ?? '—'}</span>}
     </span></span>
     <span aria-hidden className={styles.meter}/>
   </div>;
