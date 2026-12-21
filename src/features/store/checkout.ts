@@ -132,6 +132,8 @@ export async function processStoreCheckout(input: CheckoutInput): Promise<Checko
   const { lines, paymentMethodId, walletAddress, userId, sessionToken, savedCard, email } = input;
 
   const { pricedLines, totalCents } = priceCart(lines);
+  // Total units across all lines (a line of quantity 2 counts as 2), for the receipt.
+  const itemCount = pricedLines.reduce((sum, line) => sum + line.quantity, 0);
 
   // Resolve the buyer's Stripe customer from their authenticated session (keyed by
   // zero-payments-server from the token, never a client-supplied id) before charging.
@@ -149,7 +151,7 @@ export async function processStoreCheckout(input: CheckoutInput): Promise<Checko
       currency: 'usd',
       payment_method: paymentMethodId,
       confirm: true,
-      description: `Wilder World - ${pricedLines.length} item${pricedLines.length === 1 ? '' : 's'}`,
+      description: `Wilder World - ${itemCount} item${itemCount === 1 ? '' : 's'}`,
       customer: stripeCustomerId,
       receipt_email: email,
       metadata: {
