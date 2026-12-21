@@ -20,7 +20,7 @@ export function DropHero({ drop }: { drop: QueuedDrop }) {
   return <section className={styles.hero} aria-label={`Featured ${drop.category.toLowerCase()}`}>
     <Link href={href} className={styles.entry} aria-label={`Explore ${drop.brand} ${drop.name}`}>
       <h1 className={`${styles.name} ${dropStyles.heroName}`}>
-        <DropWordmark brand={drop.brand} className={dropStyles.heroBrand}/>
+        <DropWordmark drop={drop} className={dropStyles.heroBrand}/>
         <span>{drop.name}</span>
       </h1>
       <Film mediaBase={media} label={`${drop.brand} ${drop.name} film`}/>
