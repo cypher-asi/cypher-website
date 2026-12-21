@@ -3,6 +3,7 @@ import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import WokeleyPage from '@/app/wokeley/page';
 import { MarketplaceHome } from '../Marketplace';
 import WilderShoppingNav from '../WilderShoppingNav';
+import { isRetiredDrop } from '../drop-products';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
@@ -10,29 +11,33 @@ vi.mock('next/navigation', () => ({
   notFound: () => { throw new Error('not found'); },
 }));
 
-// The Buy button now opens the store's real BagCheckout. Stub it so this review
-// test exercises the wiring (line + price handed to checkout) without pulling in
-// auth/Stripe; BagCheckout has its own tests.
 vi.mock('../../accessories/BagCheckout', () => ({
   default: ({ lines, totalCents, onPaid }: { lines: unknown; totalCents: number; onPaid: (d: string) => void }) =>
     <div data-testid="bag-checkout" data-total={totalCents} data-lines={JSON.stringify(lines)}>
       <button type="button" onClick={() => onPaid('delivered')}>mock-deliver</button>
-      <button type="button" onClick={() => onPaid('refunded')}>mock-refund</button>
     </div>,
 }));
 
+// VIBESHIFT (001) is a retired drop: sold out, trade only, with its final minted
+// supply read from chain (remaining 0 plus the final minted count).
+const retired = (finalMinted = 81) => ({ ok: true, json: async () => ({ total: 100, remaining: 0, finalMinted }) });
 beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_FACET_PREVIEW', '0');
-  vi.stubEnv('NEXT_PUBLIC_DUSTWALK_PREVIEW', '0'); vi.stubEnv('NEXT_PUBLIC_DRIFTER_PREVIEW', '0'); vi.stubEnv('NEXT_PUBLIC_MARROW_PREVIEW', '0'); });
+  vi.stubEnv('NEXT_PUBLIC_DUSTWALK_PREVIEW', '0');
+  vi.stubEnv('NEXT_PUBLIC_DRIFTER_PREVIEW', '0');
+  vi.stubEnv('NEXT_PUBLIC_MARROW_PREVIEW', '0');
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(retired()));
+});
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
   localStorage.clear();
 });
 
-describe('WOKELEY private review', () => {
-  it('changes only the discovery slot, keeping the navigation and original grid photos', () => {
+describe('WOKELEY private review (retired)', () => {
+  it('changes only the discovery slot, keeping the navigation and original grid photos', async () => {
     vi.stubEnv('NEXT_PUBLIC_WOKELEY_PREVIEW', '0');
     expect(WokeleyPage).toThrow('not found');
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
@@ -50,44 +55,29 @@ describe('WOKELEY private review', () => {
     expect(play).toHaveBeenCalled();
     expect(snapshots()).toEqual(before);
     expect(screen.getByRole('link', {name:'Collect'})).toHaveAttribute('href', '/wokeley');
-    // Availability loads live (cap minus minted); before the fetch resolves it shows the full edition.
-    expect(screen.getByLabelText('100 remaining out of an edition of 100')).toBeInTheDocument();
+    expect(isRetiredDrop('MAT-EYWR_016-sand')).toBe(true);
+    // Retired: the featured edition reads sold out against its final minted supply.
+    expect(await screen.findByLabelText('0 remaining out of an edition of 81')).toBeInTheDocument();
     expect(screen.queryByText(/shop the simulation/i)).toBeNull();
   });
 
-  it('shows the edition inventory and price, and opens real checkout from Buy', () => {
+  it('shows the edition sold out at its final minted supply, price, and editorials', async () => {
     vi.stubEnv('NEXT_PUBLIC_WOKELEY_PREVIEW', '1');
     const { container } = render(<><WilderShoppingNav/><WokeleyPage/></>);
     expect(container.querySelectorAll('header')).toHaveLength(1);
     const info = within(screen.getByLabelText('Product information'));
-    expect(info.getByLabelText('Edition availability')).toHaveTextContent(/Edition.*100.*Remaining.*100/);
+    expect(await info.findByLabelText('Edition availability')).toHaveTextContent(/Edition.*81.*Remaining.*0/);
     expect(info.getByRole('heading', {name:'VIBESHIFT'})).toBeInTheDocument();
     expect(info.getByText('$9')).toBeInTheDocument();
-    expect(info.queryByText('Edition details')).toBeNull();
     expect(info.getByText(/Originally developed for Wiami’s underground runners/)).toBeInTheDocument();
     expect(info.getByText('One cosmetic digital eyewear design for inside Wilder World.')).toBeInTheDocument();
-    // Buy opens the real checkout with the single Sand edition line at $9.
-    fireEvent.click(info.getByRole('button', {name:'Buy'}));
-    const checkout = screen.getByRole('dialog', {name:'Buy VIBESHIFT'});
-    const bag = within(checkout).getByTestId('bag-checkout');
-    expect(bag).toHaveAttribute('data-total', '900');
-    expect(JSON.parse(bag.getAttribute('data-lines') ?? '[]')).toEqual([{ productId: 'EYWR_016', variantId: 'MAT-EYWR_016-sand', quantity: 1 }]);
-    expect(container.querySelector('#drop-availability')).not.toHaveAttribute('open');
+    // Sold out and trade only: the buy is disabled and no checkout opens.
+    expect(info.getByRole('button', {name:'Sold out'})).toBeDisabled();
+    expect(screen.queryByRole('dialog', {name:'Buy VIBESHIFT'})).toBeNull();
     expect(container.querySelectorAll('[data-editorial]')).toHaveLength(2);
     expect(container.querySelectorAll('video source')).toHaveLength(4);
     fireEvent.click(screen.getByLabelText('Save on this device'));
     expect(screen.getByLabelText('Remove from saved')).toHaveAttribute('aria-pressed', 'true');
-  });
-
-  it('reflects the real delivery outcome and never claims ownership on a refund', () => {
-    vi.stubEnv('NEXT_PUBLIC_WOKELEY_PREVIEW', '1');
-    render(<WokeleyPage/>);
-    fireEvent.click(within(screen.getByLabelText('Product information')).getByRole('button', {name:'Buy'}));
-    fireEvent.click(screen.getByRole('button', {name:'mock-refund'}));
-    const done = within(screen.getByRole('dialog', {name:'Buy VIBESHIFT'}));
-    expect(done.getByRole('heading', {name: /refunded/i})).toBeInTheDocument();
-    expect(done.queryByText(/in-game inventory/i)).toBeNull();
-    expect(done.queryByText(/you own/i)).toBeNull();
   });
 
   it('retains the original product image while a new angle loads', () => {
