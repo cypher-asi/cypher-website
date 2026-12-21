@@ -32,11 +32,15 @@ function includedFacts(drop: QueuedDrop) {
     .filter((fact) => fact.value.length > 0);
 }
 
-function DropDetails({ drop, onBuy, availability, refresh }: {
+function DropDetails({ drop, onBuy, availability, refresh, quantity, onQuantity, max }: {
   drop: QueuedDrop;
   onBuy: () => void;
   availability: DropAvailability;
   refresh: () => void;
+  quantity: number;
+  onQuantity: (next: number) => void;
+  /** Largest quantity the buyer may order: the lower of remaining supply and the line cap. */
+  max: number;
 }) {
   const soldOut = availability.remaining === 0;
   const price = dropPriceCents(drop);
@@ -57,7 +61,15 @@ function DropDetails({ drop, onBuy, availability, refresh }: {
       </div>
     </section>
     <DropEdition product availability={availability}/>
-    <p className={styles.price}><strong>{formatUsd(price)}</strong> <span>USD</span></p>
+    <p className={styles.price}><strong>{formatUsd(price * quantity)}</strong> <span>USD</span>{quantity > 1 && <small className={dropStyles.unitPrice}> ({formatUsd(price)} each)</small>}</p>
+    {availability.status === 'ready' && !soldOut && max > 1 && <div className={dropStyles.quantity} role="group" aria-label="Quantity">
+      <span className={dropStyles.quantityLabel}>Quantity</span>
+      <div className={dropStyles.quantityControl}>
+        <button type="button" onClick={() => onQuantity(quantity - 1)} disabled={quantity <= 1} aria-label="Decrease quantity">&minus;</button>
+        <output aria-live="polite">{quantity}</output>
+        <button type="button" onClick={() => onQuantity(quantity + 1)} disabled={quantity >= max} aria-label="Increase quantity">+</button>
+      </div>
+    </div>}
     <button className={`sci-btn sci-btn-primary ${product.addButton}`} type="button" data-buy onClick={onBuy} disabled={availability.status !== 'ready' || soldOut}>
       {soldOut ? 'Sold out' : availability.status === 'loading' ? 'Checking availability' : availability.status === 'error' ? 'Unavailable' : <>Buy <ArrowUpRight size={17} strokeWidth={2.2} aria-hidden/></>}
     </button>
@@ -87,15 +99,17 @@ function DropDetails({ drop, onBuy, availability, refresh }: {
   </section>;
 }
 
-function DropCheckout({ drop, delivery, onDelivered, onClose }: {
+function DropCheckout({ drop, delivery, onDelivered, onClose, quantity }: {
   drop: QueuedDrop;
   delivery: StoreOrderStatus | null;
   onDelivered: (status: StoreOrderStatus) => void;
   onClose: () => void;
+  quantity: number;
 }) {
   const price = dropPriceCents(drop);
-  const lines: CartLine[] = [{ productId: drop.assetId, variantId: drop.variantId, quantity: 1 }];
-  const copy = delivery ? completionCopy(delivery, 1) : null;
+  const totalCents = price * quantity;
+  const lines: CartLine[] = [{ productId: drop.assetId, variantId: drop.variantId, quantity }];
+  const copy = delivery ? completionCopy(delivery, quantity) : null;
   return <div className={styles.checkoutOverlay} role="dialog" aria-modal="true" aria-label={`Buy ${drop.name}`}>
     <div className={styles.checkoutPanel}>
       <button type="button" className={styles.checkoutClose} onClick={onClose} aria-label="Close checkout"><X size={20} aria-hidden/></button>
@@ -107,8 +121,8 @@ function DropCheckout({ drop, delivery, onDelivered, onClose }: {
         <button type="button" className="sci-btn sci-btn-primary" onClick={onClose}>Done</button>
       </div> : <>
         <h2 className={styles.checkoutTitle}>{drop.name} <span>{dropColorway(drop)}</span></h2>
-        <p className={styles.checkoutPrice}><strong>{formatUsd(price)}</strong> USD</p>
-        <BagCheckout lines={lines} totalCents={price} onPaid={onDelivered}/>
+        <p className={styles.checkoutPrice}><strong>{formatUsd(totalCents)}</strong> USD{quantity > 1 && <span> · {quantity} items</span>}</p>
+        <BagCheckout lines={lines} totalCents={totalCents} onPaid={onDelivered}/>
       </>}
     </div>
   </div>;
@@ -118,7 +132,17 @@ export default function DropProduct({ drop }: { drop: QueuedDrop }) {
   const root = useRef<HTMLElement>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [delivery, setDelivery] = useState<StoreOrderStatus | null>(null);
+  const [quantity, setQuantity] = useState(1);
+  // The quantity locked in at Buy time, so the open checkout (line, total, and the
+  // completion copy) is unaffected by the stepper clamping after a post-sale refresh.
+  const [checkoutQuantity, setCheckoutQuantity] = useState(1);
   const { availability, refresh } = useDropAvailability(drop.assetId, drop.variantId, drop.editionCap ?? 0);
+  // Never let the buyer order more than exists, nor past the checkout line cap (99).
+  const max = availability.status === 'ready' && availability.remaining != null
+    ? Math.min(availability.remaining, 99)
+    : 1;
+  // Clamp down if live remaining drops below the current pick (e.g. after a refresh).
+  useEffect(() => { setQuantity((q) => Math.min(Math.max(1, q), Math.max(1, max))); }, [max]);
   const media = dropMediaBase(drop);
   const label = `${drop.brand} ${drop.name} ${drop.category.toLowerCase()}`;
   useEffect(() => {
@@ -150,12 +174,12 @@ export default function DropProduct({ drop }: { drop: QueuedDrop }) {
           </div>
           <dialog className={styles.zoom} data-zoom aria-label="Expanded product view"/>
         </section>
-        <DropDetails drop={drop} onBuy={() => { setDelivery(null); setCheckoutOpen(true); }} availability={availability} refresh={refresh}/>
+        <DropDetails drop={drop} onBuy={() => { setDelivery(null); setCheckoutQuantity(quantity); setCheckoutOpen(true); }} availability={availability} refresh={refresh} quantity={quantity} onQuantity={(next) => setQuantity(Math.min(Math.max(1, next), max))} max={max}/>
       </div>
     </div>
     <section className={styles.film} data-product-film aria-label={`${drop.name} film`}>
       <Film controls mediaBase={media} label={`${drop.brand} ${drop.name} film`}/>
     </section>
-    {checkoutOpen && <DropCheckout drop={drop} delivery={delivery} onDelivered={(status) => { setDelivery(status); refresh(); }} onClose={() => setCheckoutOpen(false)}/>}
+    {checkoutOpen && <DropCheckout drop={drop} delivery={delivery} quantity={checkoutQuantity} onDelivered={(status) => { setDelivery(status); refresh(); }} onClose={() => setCheckoutOpen(false)}/>}
   </main>;
 }
