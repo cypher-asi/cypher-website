@@ -10114,6 +10114,132 @@
       "editionId": "0xcb2da61dabfef2d6e83046d580aa14dc995d08839b56e23d86c1b5e5ded9e3a5",
       "cap": 100,
       "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-HDWR_021-storm.json"
+    },
+    {
+      "sourceId": "MASK_020",
+      "colorway": "MAT-MASK_020-porcelain",
+      "editionId": "0x727dcc7e98adfe2f43d9faf0fefc7d1cde9cf46754fce5ea034e10dd27a209a7",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-MASK_020-porcelain.json"
+    },
+    {
+      "sourceId": "HDWR_020",
+      "colorway": "MAT-HDWR_020-black",
+      "editionId": "0x2ddd1ab55c4d2bf2d070b0f408c0d3774599d5e15538baec07d0dad0ee30b2db",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-HDWR_020-black.json"
+    },
+    {
+      "sourceId": "EYWR_007",
+      "colorway": "MAT-EYWR_007-cobalt",
+      "editionId": "0x3459ff3231c3eff0d32b805dc141d1162a3618b54dd55d0f2268941cbafa8726",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-EYWR_007-cobalt.json"
+    },
+    {
+      "sourceId": "HDWR_031",
+      "colorway": "MAT-HDWR_031-chrome",
+      "editionId": "0xdd7ff2e9a9feb954ba4162b7d397a09dc767e1a4fae86fe7cbc307954ac7608b",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-HDWR_031-chrome.json"
+    },
+    {
+      "sourceId": "EYWR_020",
+      "colorway": "MAT-EYWR_020-black",
+      "editionId": "0xcc290eb7f85ea3e8b6ceb0dc85969413f8f640b5a4ab7d27b35503e814d59eab",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-EYWR_020-black.json"
+    },
+    {
+      "sourceId": "HDWR_045",
+      "colorway": "MAT-HDWR_045-black",
+      "editionId": "0x06c6f5e30a3159642a366bd4999bd7770866c1482c50ea404046c93aa1b2cb88",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-HDWR_045-black.json"
+    },
+    {
+      "sourceId": "HDWR_066",
+      "colorway": "MAT-HDWR_066-black",
+      "editionId": "0x38f1c17e6482584503b719d80cd3e4b81d38f3d4c1005fff60c4c9064f164953",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-HDWR_066-black.json"
+    },
+    {
+      "sourceId": "HDWR_072",
+      "colorway": "MAT-HDWR_072-porcelain",
+      "editionId": "0xb284fbe1b1c684690e308c83cff02b6d9d4f5233697d6f511ad702b8918a2b51",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-HDWR_072-porcelain.json"
+    },
+    {
+      "sourceId": "JWLR_003",
+      "colorway": "MAT-JWLR_003-black",
+      "editionId": "0x239ccf0b0794c21b1514e17eb3a4f4a79efbdc080c26a6c1ed4fd0e34e9ece95",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-JWLR_003-black.json"
+    },
+    {
+      "sourceId": "HDWR_040",
+      "colorway": "MAT-HDWR_040-steel",
+      "editionId": "0xa5edff3383cd8f0d010456ba9d606fa124ebbb3268b363e98c15335ac62310e1",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-HDWR_040-steel.json"
+    },
+    {
+      "sourceId": "HDWR_052",
+      "colorway": "MAT-HDWR_052-black",
+      "editionId": "0x7b69f74f392c2f9243a5c221f78b6443202ebb5b7be1a0d3609724204d17d62f",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-HDWR_052-black.json"
+    },
+    {
+      "sourceId": "HDWR_073",
+      "colorway": "MAT-HDWR_073-black",
+      "editionId": "0x1e9c7427d2e3d4579f88469c265f6258b956e8027841103194c30c52da1e7e95",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-HDWR_073-black.json"
+    },
+    {
+      "sourceId": "HDWR_074",
+      "colorway": "MAT-HDWR_074-night-navy",
+      "editionId": "0x684522535f95aafb15c95f773fef65d9a1ea7ce140720a15ada21869133b9f4f",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-HDWR_074-night-navy.json"
+    },
+    {
+      "sourceId": "MASK_016",
+      "colorway": "MAT-MASK_016-bone",
+      "editionId": "0x9f98f54e05343f17061c916c061b3d8376803bac74b7a8be0dce238c85b6a660",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-MASK_016-bone.json"
+    },
+    {
+      "sourceId": "MASK_998",
+      "colorway": "MAT-MASK_998-black",
+      "editionId": "0x7a35c539e3594e7d42620e90b4041a703903a3a90ba7df62fd2db67b2f514d90",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-MASK_998-black.json"
+    },
+    {
+      "sourceId": "MASK_999",
+      "colorway": "MAT-MASK_999-black",
+      "editionId": "0xe1c726893b166e6573242b975d5a7e1799dc6d976d36b714d7ac178aa0c45d3a",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-MASK_999-black.json"
+    },
+    {
+      "sourceId": "HDWR_027",
+      "colorway": "MAT-HDWR_027-gunmetal",
+      "editionId": "0x2d8dab71e409d50ffc1a494e428bde5b6369a062bb424be336994198a424686f",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-HDWR_027-gunmetal.json"
+    },
+    {
+      "sourceId": "JWLR_004",
+      "colorway": "MAT-JWLR_004-steel",
+      "editionId": "0xad9c63070b8e7b0d4a214dde91ad5fdbc306b0e59168af410f566cdc586c9227",
+      "cap": 100,
+      "uri": "https://assets.wilderworldinfra.net/clothing/metadata/MAT-JWLR_004-steel.json"
     }
   ]
 }
