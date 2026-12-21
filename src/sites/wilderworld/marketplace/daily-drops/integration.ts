@@ -1,5 +1,5 @@
 import type { MarketProduct } from '../catalog';
-import { computeDropState, queuedDrops, type QueuedDrop } from './schedule';
+import { computeDropState, dropNow, queuedDrops, type QueuedDrop } from './schedule';
 import { dropMediaBase, dropPriceCents } from './drop-media';
 
 /**
@@ -71,7 +71,7 @@ export function dropToProduct(drop: QueuedDrop): MarketProduct {
  * their go-live. Static drops (001-005) are not included; they are already in
  * the catalogue.
  */
-export function revealedAutomatedProducts(now: Date = new Date()): MarketProduct[] {
+export function revealedAutomatedProducts(now: Date = dropNow()): MarketProduct[] {
   const state = computeDropState(automatedQueue, now);
   const revealed = [...(state.live ? [state.live] : []), ...state.retired];
   return revealed.map(dropToProduct);
@@ -81,7 +81,7 @@ export function revealedAutomatedProducts(now: Date = new Date()): MarketProduct
  * The automated drop to feature in the store takeover, or null when the current
  * live drop is a static one (then the existing static hero shows instead).
  */
-export function featuredAutomatedDrop(now: Date = new Date()): QueuedDrop | null {
+export function featuredAutomatedDrop(now: Date = dropNow()): QueuedDrop | null {
   const live = computeDropState(queuedDrops, now).live;
   return live && !STATIC_DROP_ASSET_IDS.has(live.assetId) ? live : null;
 }
@@ -92,7 +92,7 @@ export function featuredAutomatedDrop(now: Date = new Date()): QueuedDrop | null
  * drop (including the last static drop, e.g. FACET, when the first automated
  * drop goes live) to sold out, read live from the clock.
  */
-export function automatedRetiredVariantIds(now: Date = new Date()): Set<string> {
+export function automatedRetiredVariantIds(now: Date = dropNow()): Set<string> {
   const state = computeDropState(queuedDrops, now);
   return new Set(state.retired.map((drop) => drop.variantId));
 }
@@ -119,7 +119,7 @@ export function automatedProductById(productId: string): MarketProduct | undefin
  * current live automated drop. False for an upcoming drop (before its go-live)
  * and for a retired one, so checkout can refuse a buy that is not yet open.
  */
-export function automatedDropLiveNow(productId: string, now: Date = new Date()): boolean {
+export function automatedDropLiveNow(productId: string, now: Date = dropNow()): boolean {
   return featuredAutomatedDrop(now)?.assetId === productId;
 }
 

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { currentDropState, type QueuedDrop } from './schedule';
+import { currentDropState, dropNow, type QueuedDrop } from './schedule';
 
 /**
  * A countdown string from a millisecond remainder: `HH:MM:SS`, prefixed with
@@ -16,6 +16,24 @@ export function formatCountdown(ms: number): string {
   const pad = (value: number) => String(value).padStart(2, '0');
   const clock = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
   return days > 0 ? `${days}d ${clock}` : clock;
+}
+
+/**
+ * A counter that increments once, exactly when the next drop goes live. Used by
+ * the store to re-render at the go-live instant so the featured drop and grid
+ * flip for an already-open tab, with no reload and no per-second polling.
+ */
+export function useRevealTick(): number {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const { nextAt } = currentDropState();
+    if (!nextAt) return;
+    const ms = nextAt.getTime() - dropNow().getTime();
+    if (ms <= 0 || ms > 2_147_483_647) return; // past, or beyond setTimeout's range
+    const id = setTimeout(() => setTick((value) => value + 1), ms + 100);
+    return () => clearTimeout(id);
+  }, [tick]);
+  return tick;
 }
 
 export interface Countdown {
@@ -34,8 +52,8 @@ export interface Countdown {
 export function useDropCountdown(): Countdown {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
-    setNow(Date.now());
-    const id = setInterval(() => setNow(Date.now()), 1_000);
+    setNow(dropNow().getTime());
+    const id = setInterval(() => setNow(dropNow().getTime()), 1_000);
     return () => clearInterval(id);
   }, []);
 

@@ -120,8 +120,27 @@ export function computeDropState(drops: QueuedDrop[], now: Date): DropState {
   };
 }
 
+/**
+ * The current instant for drop decisions. In production this is always the real
+ * wall clock. Outside production a `NEXT_PUBLIC_DROP_CLOCK` ISO override stands in
+ * for it, so a drop can be rehearsed locally (featured, revealed, retired, bought)
+ * at any point in the schedule without waiting for its noon go-live.
+ */
+export function dropNow(): Date {
+  if (process.env.NODE_ENV !== 'production') {
+    // A constant millisecond offset applied to the real clock, for rehearsing a
+    // drop locally without waiting for noon. Because it is a pure function of the
+    // real clock, the server and the browser compute the same instant (no
+    // hydration mismatch) and the clock advances for real (the countdown ticks and
+    // a drop flips live as time crosses its go-live). Never set in production.
+    const offset = Number(process.env.NEXT_PUBLIC_DROP_CLOCK_OFFSET_MS);
+    if (Number.isFinite(offset) && offset !== 0) return new Date(Date.now() + offset);
+  }
+  return new Date();
+}
+
 /** The current drop state for the real queue. */
-export function currentDropState(now: Date = new Date()): DropState {
+export function currentDropState(now: Date = dropNow()): DropState {
   return computeDropState(queuedDrops, now);
 }
 
