@@ -124,3 +124,13 @@ export function computeDropState(drops: QueuedDrop[], now: Date): DropState {
 export function currentDropState(now: Date = new Date()): DropState {
   return computeDropState(queuedDrops, now);
 }
+
+/** Look up a queued drop by its slug (or its drop number). */
+export function findQueuedDrop(slug: string): QueuedDrop | undefined {
+  return queuedDrops.find((drop) => drop.slug === slug || drop.drop === slug);
+}
+
+/** Whether a drop's go-live has passed, i.e. it is live now or already retired. */
+export function dropIsRevealed(drop: QueuedDrop, now: Date = new Date()): boolean {
+  return dropGoLiveAt(drop.releaseDate).getTime() <= now.getTime();
+}

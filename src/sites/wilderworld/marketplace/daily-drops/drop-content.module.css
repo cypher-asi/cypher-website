@@ -1,0 +1,12 @@
+/* Drop-specific classes shared by every automated drop page, carried over from
+   the hand-coded per-drop modules so the generic drop renders identically. */
+.heroName .heroBrand { display: block; width: clamp(70px, 8vw, 120px); height: auto; }
+.brandLine .productBrand { display: block; width: clamp(82px, 7vw, 110px); height: auto; }
+.wordmark { font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.retry { border: 0; background: transparent; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.availability { margin: 0; font-size: 12px; color: #abb2ba; }
+.productStage [data-subject] { transform: scale(1.12); transform-origin: center; }
+@media (min-width: 801px) and (max-height: 900px) {
+  .productStage [data-subject] { transform: scale(1.08); }
+}
+[data-zoom] .productStage [data-subject] { transform: none; }
