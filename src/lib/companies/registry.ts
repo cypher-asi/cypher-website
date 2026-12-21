@@ -529,6 +529,7 @@ export const PATH_TO_COMPANY: Record<string, CompanyKey> = {
   discover: 'wilderworld',
   community: 'wilderworld',
   store: 'wilderworld',
+  drops: 'wilderworld',
   marrow: 'wilderworld',
   drifter: 'wilderworld',
   dustwalk: 'wilderworld',
