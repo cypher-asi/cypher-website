@@ -10,7 +10,9 @@ import { RoamHero as DustwalkHero } from './dustwalk/RoamHero';
 import { FangHero as FacetHero } from './facet/FangHero';
 import { DropHero } from './daily-drops/DropHero';
 import { DropCountdown } from './daily-drops/DropCountdown';
+import { useRevealTick } from './daily-drops/countdown';
 import { featuredAutomatedDrop, revealedAutomatedProducts } from './daily-drops/integration';
+import { dropNow } from './daily-drops/schedule';
 export { MarketHeader } from './MarketHeader';
 
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -29,26 +31,31 @@ import gridStyles from './ProductGridControls.module.css';
 import { useCatalogLimit } from './useCatalogLimit';
 
 export function MarketplaceHome() {
+  // Re-render at the next go-live so the featured hero flips for an open tab.
+  useRevealTick();
   // Once an automated daily drop goes live it takes the featured slot; before its
   // noon-Pacific go-live the most recent static drop's hero shows, exactly as before.
-  const liveDrop = featuredAutomatedDrop(new Date());
+  const liveDrop = featuredAutomatedDrop(dropNow());
   return <main className={styles.page}>
     <MarketHeader />
-    <DropCountdown />
-    {liveDrop ? <DropHero drop={liveDrop} /> : process.env.NEXT_PUBLIC_FACET_PREVIEW !== '0' ? <FacetHero /> : process.env.NEXT_PUBLIC_DUSTWALK_PREVIEW !== '0' ? <DustwalkHero /> : process.env.NEXT_PUBLIC_DRIFTER_PREVIEW !== '0' ? <RoamHero /> : process.env.NEXT_PUBLIC_MARROW_PREVIEW !== '0' ? <FangHero /> : process.env.NEXT_PUBLIC_WOKELEY_PREVIEW === '0' ? <StoreDiscovery /> : <VibeshiftHero />}
+    <div style={{ position: 'relative' }}>
+      <DropCountdown />
+      {liveDrop ? <DropHero drop={liveDrop} /> : process.env.NEXT_PUBLIC_FACET_PREVIEW !== '0' ? <FacetHero /> : process.env.NEXT_PUBLIC_DUSTWALK_PREVIEW !== '0' ? <DustwalkHero /> : process.env.NEXT_PUBLIC_DRIFTER_PREVIEW !== '0' ? <RoamHero /> : process.env.NEXT_PUBLIC_MARROW_PREVIEW !== '0' ? <FangHero /> : process.env.NEXT_PUBLIC_WOKELEY_PREVIEW === '0' ? <StoreDiscovery /> : <VibeshiftHero />}
+    </div>
     <HomeProductCatalog />
   </main>;
 }
 
 export function HomeProductCatalog({featuredProductId,featuredCard}:{featuredProductId?:string;featuredCard?:ReactNode}={}) {
   const density=useProductGridDensity();
+  const revealTick = useRevealTick();
   const products = useMemo(() => {
-    const live = featuredAutomatedDrop(new Date());
-    const all = filterProducts([...shopProducts, ...revealedAutomatedProducts(new Date())], { sort: 'featured' });
+    const live = featuredAutomatedDrop(dropNow());
+    const all = filterProducts([...shopProducts, ...revealedAutomatedProducts(dropNow())], { sort: 'featured' });
     const featured = [...(live ? [live.assetId] : []), ...(process.env.NEXT_PUBLIC_FACET_PREVIEW !== '0' ? ['HDWR_021'] : []), ...(process.env.NEXT_PUBLIC_DUSTWALK_PREVIEW !== '0' ? ['FTWR_015'] : []), ...(process.env.NEXT_PUBLIC_DRIFTER_PREVIEW !== '0' ? ['HDWR_047'] : []), 'HDWR_023', 'EYWR_016', ...homeProductIds].flatMap(id => all.find(product => product.id === id) ?? []);
     const featuredIds = new Set(featured.map(product => product.id));
     return [...featured, ...all.filter(product => !featuredIds.has(product.id))].filter(product => !featuredCard || product.id !== featuredProductId);
-  }, [featuredProductId, !!featuredCard]);
+  }, [featuredProductId, !!featuredCard, revealTick]);
   const featuredCount = featuredCard ? 1 : 0;
   const total = products.length + featuredCount;
   const [limit, setLimit] = useCatalogLimit(featuredCount ? 'home:' + featuredProductId : 'home', total);
@@ -83,7 +90,7 @@ export function MarketplaceBrowse({initialDepartment='all',initialCategory='all'
   const requestedDepartment=browseDepartment(initialDepartment,initialCategory);
   const [department]=useState(departments.some(d=>d.id===requestedDepartment)?requestedDepartment:'all'),[category,setCategory]=useState(requestedDepartment==='rims'&&initialCategory==='rims'?'all':initialCategory),[query,setQuery]=useState(initialQuery),[finish,setFinish]=useState(initialFinish),[brand,setBrand]=useState(initialBrand),[sort,setSort]=useState(initialSort),[view,setView]=useState(initialView),[gender,setGender]=useState(['Men','Women'].includes(initialGender)?initialGender:'all'),[filtersOpen,setFiltersOpen]=useState(false);
   // The grid includes the automated daily drops revealed by the clock, alongside the catalogue.
-  const catalogue=useMemo(()=>[...shopProducts,...revealedAutomatedProducts(new Date())],[]);
+  const catalogue=useMemo(()=>[...shopProducts,...revealedAutomatedProducts(dropNow())],[]);
   const result=useMemo(()=>filterProducts(catalogue,{department,subcategory:category,query,brand,finish,sort,gender}),[catalogue,department,category,query,brand,finish,sort,gender]);
   const [limit,setLimit]=useCatalogLimit(JSON.stringify(['browse',department,category,query,brand,finish,sort,gender]),result.length);
   const finishOptions=useMemo(()=>deriveFinishOptions(filterProducts(catalogue,{department,subcategory:category,query,brand,gender})),[catalogue,department,category,query,brand,gender]);

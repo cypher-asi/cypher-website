@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import DropProduct from '@/sites/wilderworld/marketplace/daily-drops/DropProduct';
-import { dropIsRevealed, findQueuedDrop } from '@/sites/wilderworld/marketplace/daily-drops/schedule';
+import { dropIsRevealed, dropNow, findQueuedDrop } from '@/sites/wilderworld/marketplace/daily-drops/schedule';
 
 // The reveal gate depends on the current time, so this route is evaluated per
 // request rather than cached at build (a drop 404s until its noon-Pacific go-live).
@@ -25,6 +25,6 @@ export default async function Page({ params }: Props) {
   if (!drop) notFound();
   // Hidden until it goes live, unless the queue preview flag is on (for staging).
   const preview = process.env.NEXT_PUBLIC_DROP_QUEUE_PREVIEW === '1';
-  if (!preview && !dropIsRevealed(drop, new Date())) notFound();
+  if (!preview && !dropIsRevealed(drop, dropNow())) notFound();
   return <DropProduct drop={drop} />;
 }

@@ -10,9 +10,8 @@ import styles from './drop-content.module.css';
 export function DropCountdown() {
   const { next, label } = useDropCountdown();
   if (!next) return null;
-  return <aside className={styles.countdown} role="timer" aria-label={`Next drop, ${next.brand} ${next.name}, in ${label}`}>
+  return <aside className={styles.countdown} role="timer" aria-label={`Next drop in ${label}`}>
     <span className={styles.countdownLabel}>Next drop</span>
-    <strong className={styles.countdownName}>{next.brand} {next.name}</strong>
-    <time className={styles.countdownClock}>{label}</time>
+    <time className={styles.countdownLabel}>{label}</time>
   </aside>;
 }
