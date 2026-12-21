@@ -1,6 +1,6 @@
 import type { MarketProduct } from '../catalog';
 import { computeDropState, queuedDrops, type QueuedDrop } from './schedule';
-import { dropMediaBase, dropPriceCents } from './drop-ui';
+import { dropMediaBase, dropPriceCents } from './drop-media';
 
 /**
  * Asset ids already shipped as hand-built static drops (001-005). The automation
@@ -101,6 +101,26 @@ export function automatedRetiredVariantIds(now: Date = new Date()): Set<string> 
 export function automatedDropPriceCents(productId: string): number | undefined {
   const drop = automatedQueue.find((entry) => entry.assetId === productId);
   return drop ? dropPriceCents(drop) : undefined;
+}
+
+/** Whether a productId belongs to an automated drop (live, retired or upcoming). */
+export function isAutomatedDrop(productId: string): boolean {
+  return automatedQueue.some((entry) => entry.assetId === productId);
+}
+
+/** An automated drop as a store product by its productId, for catalogue lookups. */
+export function automatedProductById(productId: string): MarketProduct | undefined {
+  const drop = automatedQueue.find((entry) => entry.assetId === productId);
+  return drop ? dropToProduct(drop) : undefined;
+}
+
+/**
+ * Whether an automated drop's productId is the one on sale right now, i.e. the
+ * current live automated drop. False for an upcoming drop (before its go-live)
+ * and for a retired one, so checkout can refuse a buy that is not yet open.
+ */
+export function automatedDropLiveNow(productId: string, now: Date = new Date()): boolean {
+  return featuredAutomatedDrop(now)?.assetId === productId;
 }
 
 /** The edition cap for an automated drop's variantId, else undefined. */

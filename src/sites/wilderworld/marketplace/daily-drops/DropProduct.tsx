@@ -13,7 +13,8 @@ import product from '../../accessories/ProductDetail.module.css';
 import item from '../GameProductDetails.module.css';
 import styles from '../wokeley/VibeshiftProduct.module.css';
 import dropStyles from './drop-content.module.css';
-import { DropEdition, DropWordmark, dropColorway, dropMediaBase, dropPriceCents } from './drop-ui';
+import { DropEdition, DropWordmark } from './drop-ui';
+import { dropColorway, dropMediaBase, dropPriceCents } from './drop-media';
 import { useDropAvailability, type DropAvailability } from './useDropAvailability';
 import type { QueuedDrop } from './schedule';
 
