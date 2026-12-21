@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { resolvePathCompany } from '@/lib/companies/resolve';
 import { dropGoLiveAt } from './schedule';
 import {
   automatedDropEditionQuantity,
@@ -54,6 +55,12 @@ describe('reveal and retire by the clock', () => {
     expect(featuredAutomatedDrop(atSeven)?.drop).toBe('007');
     expect(automatedRetiredVariantIds(atSeven).has('MAT-MASK_020-porcelain')).toBe(true);
     expect(revealedAutomatedProducts(atSeven).map((p) => p.id)).toContain('MASK_020');
+  });
+});
+
+describe('drop route brand', () => {
+  it('resolves /drops to Wilder World, so the drop page renders the store chrome on a direct load', () => {
+    expect(resolvePathCompany('/drops/grin')).toBe('wilderworld');
   });
 });
 
