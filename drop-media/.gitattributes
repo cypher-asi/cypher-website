@@ -1,0 +1,3 @@
+# Preserve delivered bytes across Git checkouts on every platform.
+clothing/** -text
+brands/** -text
