@@ -1,0 +1,7 @@
+# Preserve delivered media bytes on every platform.
+*.mp4 -text
+*.webm -text
+*.webp -text
+*.png -text
+*.svg -text
+*.json -text
