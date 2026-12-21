@@ -47,7 +47,7 @@ function DropDetails({ drop, onBuy, availability, refresh, quantity, onQuantity,
   const facts = includedFacts(drop);
   return <section className={product.info} aria-label="Product information">
     <p className={`${product.eyebrow} ${styles.eyebrow} ${dropStyles.brandLine}`}>
-      <DropWordmark brand={drop.brand} className={dropStyles.productBrand}/>
+      <DropWordmark drop={drop} className={dropStyles.productBrand}/>
       <span>{drop.category}</span>
     </p>
     <h1 className={styles.title}>{drop.name}</h1>
