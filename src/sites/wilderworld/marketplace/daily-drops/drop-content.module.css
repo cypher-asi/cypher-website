@@ -5,6 +5,10 @@
 .wordmark { font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
 .retry { border: 0; background: transparent; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 .availability { margin: 0; font-size: 12px; color: #abb2ba; }
+.countdown { display: flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 10px 16px; font-size: 13px; color: #c7ccd4; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.countdownLabel { text-transform: uppercase; letter-spacing: 0.12em; color: #8b93a0; font-size: 11px; }
+.countdownName { color: #f2f4f8; font-weight: 600; letter-spacing: 0.02em; }
+.countdownClock { font-variant-numeric: tabular-nums; color: #f2f4f8; font-weight: 600; }
 .productStage [data-subject] { transform: scale(1.12); transform-origin: center; }
 @media (min-width: 801px) and (max-height: 900px) {
   .productStage [data-subject] { transform: scale(1.08); }

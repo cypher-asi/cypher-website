@@ -13,6 +13,7 @@ import { matchesProductCategory } from './headwear-groups';
 import { clothingFit, groupClothingStyles } from './clothing-fit';
 import { applyMaterialConcepts, type MaterialSpec, type MaterialConcept } from './material-variants';
 import { dropProducts } from './drop-products';
+import { automatedProductById } from './daily-drops/integration';
 
 export type Variant = { id: string; name: string; image: string | null; thumbnail?: string; srcSet?: string; swatch: string; status: string; sourceAssets?: string[]; renderStatus?: 'rendered' | 'pending'; materialSpec?: MaterialSpec };
 export type MarketProduct = { id: string; name: string; department: string; subcategory: string; description: string; image: string | null; gallery: string[]; variants: Variant[]; plannedVariants?:MaterialConcept[]; sourceVariants?: Variant[]; defaultVariantId?:string; status: string; imageKind: string; imageSourceReference?: string; sourceAssets: string[]; sourceIds: string[]; priceCents: number | null; brand?: string; gender?: string; href?: string };
@@ -68,7 +69,9 @@ export const marketProducts: MarketProduct[] = curatedSourceProducts.map(applyMa
 // OUT of the curated catalogue (and its invariant tests) and layered in here for the
 // shopper-facing list the grid and checkout resolution use.
 export const shopProducts: MarketProduct[] = [...marketProducts, ...dropProducts];
-export function findMarketProduct(id:string) { return shopProducts.find(p=>p.id===id); }
+// Automated daily drops are revealed by the clock in the grid, not spread into
+// shopProducts; the fallback lets checkout and detail lookups still resolve them.
+export function findMarketProduct(id:string) { return shopProducts.find(p=>p.id===id) ?? automatedProductById(id); }
 export function featuredMaterial(product:MarketProduct):Variant|undefined {
   if(product.status==='Existing collectible')return undefined;
   if(product.defaultVariantId)return product.variants.find(v=>v.id===product.defaultVariantId);

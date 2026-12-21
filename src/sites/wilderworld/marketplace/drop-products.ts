@@ -3,6 +3,11 @@ import { FANG } from './marrow/drop';
 import { ROAM } from './drifter/drop';
 import { ROAM as DUSTWALK } from './dustwalk/drop';
 import { FANG as FACET } from './facet/drop';
+import {
+  automatedDropEditionQuantity,
+  automatedDropPriceCents,
+  automatedRetiredVariantIds,
+} from './daily-drops/integration';
 
 /**
  * Daily clothing drops that live on their own bespoke page rather than the shared
@@ -25,7 +30,9 @@ const VIBESHIFT_RENDER =
 /** The approved checkout price for a drop, or undefined if `productId` is not a drop. */
 export function dropPriceCents(productId: string): number | undefined {
   const drop = dropProducts.find((product) => product.id === productId);
-  return drop && typeof drop.priceCents === 'number' ? drop.priceCents : undefined;
+  if (drop && typeof drop.priceCents === 'number') return drop.priceCents;
+  // Automated daily drops carry their price on the queue row, not in dropProducts.
+  return automatedDropPriceCents(productId);
 }
 
 // Edition cap per drop variant (the same cap registered on chain). Shown on the browse
@@ -41,7 +48,9 @@ const DROP_EDITION_QUANTITY: Record<string, number> = {
 /** The edition size for a drop variant, or undefined if it is not a drop variant. */
 export function dropEditionQuantity(variantId: string): number | undefined {
   // Object.hasOwn guards against inherited keys ('constructor', 'prototype', …).
-  return Object.hasOwn(DROP_EDITION_QUANTITY, variantId) ? DROP_EDITION_QUANTITY[variantId] : undefined;
+  if (Object.hasOwn(DROP_EDITION_QUANTITY, variantId)) return DROP_EDITION_QUANTITY[variantId];
+  // Automated daily drops carry their cap on the queue row.
+  return automatedDropEditionQuantity(variantId);
 }
 
 // Drops retired from sale. They stay visible in the store but read "sold out" and the
@@ -52,7 +61,9 @@ const RETIRED_DROP_VARIANTS = new Set<string>(['MAT-EYWR_016-sand', 'MAT-HDWR_02
 
 /** True when a drop variant is retired from sale (sold out, trade only). */
 export function isRetiredDrop(variantId: string): boolean {
-  return RETIRED_DROP_VARIANTS.has(variantId);
+  // The static set covers 001-004; the automated set retires the previous drop
+  // (including the last static drop, FACET) the moment a new one goes live.
+  return RETIRED_DROP_VARIANTS.has(variantId) || automatedRetiredVariantIds().has(variantId);
 }
 
 export const dropProducts: MarketProduct[] = [

@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { Film } from '../wokeley/VibeshiftHero';
 import styles from '../wokeley/VibeshiftHero.module.css';
 import dropStyles from './drop-content.module.css';
-import { DropEdition, DropWordmark, dropMediaBase } from './drop-ui';
+import { DropEdition, DropWordmark } from './drop-ui';
+import { dropMediaBase } from './drop-media';
 import { useDropAvailability } from './useDropAvailability';
 import type { QueuedDrop } from './schedule';
 

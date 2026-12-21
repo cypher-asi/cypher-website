@@ -2,6 +2,7 @@ import 'server-only';
 import approval from '@/sites/wilderworld/marketplace/preview-prices.json';
 import { findMarketProduct } from '@/sites/wilderworld/marketplace/catalog';
 import { dropPriceCents, isRetiredDrop } from '@/sites/wilderworld/marketplace/drop-products';
+import { automatedDropLiveNow, isAutomatedDrop } from '@/sites/wilderworld/marketplace/daily-drops/integration';
 
 /**
  * Error for the store checkout path. Mirrors VehicleCheckoutError: an HTTP
@@ -61,6 +62,12 @@ export function resolveProductPurchase(productId: string, variantId: string): St
   // server-side so no one can purchase via the API even though the edition still exists.
   if (isRetiredDrop(variantId)) {
     throw new StoreCheckoutError(409, 'This edition is sold out.', 'SOLD_OUT');
+  }
+  // An automated daily drop is buyable only while it is the live drop. Retired ones
+  // are caught just above; this refuses a buy before the drop's noon-Pacific go-live,
+  // so a future drop cannot be purchased early via the API even if its ids are known.
+  if (isAutomatedDrop(productId) && !automatedDropLiveNow(productId, new Date())) {
+    throw new StoreCheckoutError(409, 'This drop is not on sale yet.', 'NOT_ON_SALE');
   }
   // Drops carry their own approved price (they are not in the curated pricebook);
   // every other product resolves from the approved preview-prices pricebook.
