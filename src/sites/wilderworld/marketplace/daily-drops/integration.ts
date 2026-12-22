@@ -73,7 +73,10 @@ export function dropToProduct(drop: QueuedDrop): MarketProduct {
  */
 export function revealedAutomatedProducts(now: Date = dropNow()): MarketProduct[] {
   const state = computeDropState(automatedQueue, now);
-  const revealed = [...(state.live ? [state.live] : []), ...state.retired];
+  // state.retired is oldest-first; reverse it so retired drops read newest-first,
+  // i.e. a just-retired drop sits right after the live one and older drops push
+  // down in order (matching this function's "newest first" contract above).
+  const revealed = [...(state.live ? [state.live] : []), ...[...state.retired].reverse()];
   return revealed.map(dropToProduct);
 }
 
