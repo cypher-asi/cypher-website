@@ -50,9 +50,12 @@ export function HomeProductCatalog({featuredProductId,featuredCard}:{featuredPro
   const density=useProductGridDensity();
   const revealTick = useRevealTick();
   const products = useMemo(() => {
-    const live = featuredAutomatedDrop(dropNow());
-    const all = filterProducts([...shopProducts, ...revealedAutomatedProducts(dropNow())], { sort: 'featured' });
-    const featured = [...(live ? [live.assetId] : []), ...(process.env.NEXT_PUBLIC_FACET_PREVIEW !== '0' ? ['HDWR_021'] : []), ...(process.env.NEXT_PUBLIC_DUSTWALK_PREVIEW !== '0' ? ['FTWR_015'] : []), ...(process.env.NEXT_PUBLIC_DRIFTER_PREVIEW !== '0' ? ['HDWR_047'] : []), 'HDWR_023', 'EYWR_016', ...homeProductIds].flatMap(id => all.find(product => product.id === id) ?? []);
+    // Feature every revealed automated drop (live first, then retired newest-first),
+    // not just the live one, so a just-retired drop (e.g. GRIN the day after it went
+    // live) stays with the featured drops instead of falling into the catalogue tail.
+    const automated = revealedAutomatedProducts(dropNow());
+    const all = filterProducts([...shopProducts, ...automated], { sort: 'featured' });
+    const featured = [...automated.map(product => product.id), ...(process.env.NEXT_PUBLIC_FACET_PREVIEW !== '0' ? ['HDWR_021'] : []), ...(process.env.NEXT_PUBLIC_DUSTWALK_PREVIEW !== '0' ? ['FTWR_015'] : []), ...(process.env.NEXT_PUBLIC_DRIFTER_PREVIEW !== '0' ? ['HDWR_047'] : []), 'HDWR_023', 'EYWR_016', ...homeProductIds].flatMap(id => all.find(product => product.id === id) ?? []);
     const featuredIds = new Set(featured.map(product => product.id));
     return [...featured, ...all.filter(product => !featuredIds.has(product.id))].filter(product => !featuredCard || product.id !== featuredProductId);
   }, [featuredProductId, !!featuredCard, revealTick]);
