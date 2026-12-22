@@ -3,7 +3,9 @@ import ProductRating from '../marketplace/ProductRating';
 import ProductTradingCard from '../marketplace/ProductTradingCard';
 import EditionSummary from '../marketplace/EditionSummary';
 import WildPriceQuote from '../marketplace/WildPriceQuote';
-import { STORE_SECONDARY_PANELS_ENABLED } from '../marketplace/launch-flags';
+import { STORE_SECONDARY_PANELS_ENABLED, STORE_TRADING_ENABLED } from '../marketplace/launch-flags';
+import { liveMarketAdapter } from '../marketplace/listings-adapter';
+import type { TokenMarketIdentity } from '../marketplace/market-data';
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
@@ -28,7 +30,7 @@ import {useVariantSwipe} from '../marketplace/useVariantSwipe';
 
 type Product = (typeof individualStoreProducts)[number];
 
-export default function ProductDetail({ product, initialColor }: { product: Product; initialColor?: string }) {
+export default function ProductDetail({ product, initialColor, editionIdentities }: { product: Product; initialColor?: string; editionIdentities?: Record<string, TokenMarketIdentity | null> }) {
   const marketProduct = findMarketProduct(product.id)!;
   const materialOptions = marketProduct.variants;
   const defaultColor = materialOptions.find(color => color.id === (marketProduct.defaultVariantId??product.defaultColorId)) ?? materialOptions[0];
@@ -96,7 +98,7 @@ export default function ProductDetail({ product, initialColor }: { product: Prod
           ]}/>
         </section>
       </div>
-      {STORE_SECONDARY_PANELS_ENABLED&&color&&<ProductMarketPanel productId={product.id} variantId={color.id} variantName={color.name} previewPriceCents={marketProduct.priceCents} variants={materialOptions.map(option=>({id:option.id,name:option.name,previewPriceCents:marketProduct.priceCents}))} onVariantSelect={selectColor}/>}
+      {STORE_TRADING_ENABLED&&color&&<ProductMarketPanel productId={product.id} variantId={color.id} variantName={color.name} previewPriceCents={marketProduct.priceCents} identity={editionIdentities?.[color.id]??undefined} adapter={liveMarketAdapter} variants={materialOptions.map(option=>({id:option.id,name:option.name,previewPriceCents:marketProduct.priceCents}))} onVariantSelect={selectColor}/>}
       {STORE_SECONDARY_PANELS_ENABLED&&color&&<LocalListingPanel productId={product.id} variantId={color.id} variantName={color.name}/>}
       {STORE_SECONDARY_PANELS_ENABLED&&<ProductReviews preview key={product.id} productId={product.id} variantId={color?.id} variantName={color?.name} variantOptions={materialOptions}/>}
     </main>
