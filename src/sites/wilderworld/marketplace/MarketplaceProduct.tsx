@@ -5,7 +5,9 @@ import ProductRating from './ProductRating';
 import ProductTradingCard from './ProductTradingCard';
 import EditionSummary from './EditionSummary';
 import WildPriceQuote from './WildPriceQuote';
-import { STORE_SECONDARY_PANELS_ENABLED } from './launch-flags';
+import { STORE_SECONDARY_PANELS_ENABLED, STORE_TRADING_ENABLED } from './launch-flags';
+import { liveMarketAdapter } from './listings-adapter';
+import type { TokenMarketIdentity } from './market-data';
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -39,7 +41,7 @@ function RelatedProducts({title,products,href}:{title:string;products:MarketProd
   return <section className={styles.railSection}><CollectionSectionHeader title={title}/><div className={`${styles.resultsGrid} ${gridStyles.grid}`} data-density={density}>{products.map(p=><ProductCard key={p.id} product={p}/>)}</div><Link className={styles.shopLink} href={href}>View collection <ArrowRight size={17}/></Link></section>;
 }
 
-export function MarketplaceProduct({id,initialVariant}:{id:string;initialVariant?:string}) {
+export function MarketplaceProduct({id,initialVariant,editionIdentities}:{id:string;initialVariant?:string;editionIdentities?:Record<string,TokenMarketIdentity|null>}) {
   const product=findMarketProduct(id)!;
   const section=storefrontDepartment(product);
   const defaultVariant=product.variants.find(v=>v.id===initialVariant)??featuredMaterial(product);
@@ -94,7 +96,7 @@ export function MarketplaceProduct({id,initialVariant}:{id:string;initialVariant
           {isLegacy&&<details className={styles.detailAccordion}><summary>About these material studies</summary><p>Visual material studies only. These are not additional editions or colors granted to existing owners.</p>{product.imageSourceReference&&<a href={product.imageSourceReference} target="_blank" rel="noreferrer">Official Trinity Totem reference <ArrowUpRight size={13}/></a>}</details>}
         </section>
       </div>
-      {STORE_SECONDARY_PANELS_ENABLED&&variant&&<ProductMarketPanel productId={product.id} variantId={variant.id} variantName={variant.name} previewPriceCents={product.priceCents} variants={product.variants.map(option=>({id:option.id,name:option.name,previewPriceCents:product.priceCents}))} onVariantSelect={nextId=>{const next=product.variants.find(option=>option.id===nextId);if(next)selectVariant(next);}}/>}
+      {STORE_TRADING_ENABLED&&variant&&<ProductMarketPanel productId={product.id} variantId={variant.id} variantName={variant.name} previewPriceCents={product.priceCents} identity={editionIdentities?.[variant.id]??undefined} adapter={liveMarketAdapter} variants={product.variants.map(option=>({id:option.id,name:option.name,previewPriceCents:product.priceCents}))} onVariantSelect={nextId=>{const next=product.variants.find(option=>option.id===nextId);if(next)selectVariant(next);}}/>}
       {STORE_SECONDARY_PANELS_ENABLED&&variant&&<LocalListingPanel productId={product.id} variantId={variant.id} variantName={variant.name}/>}
       {STORE_SECONDARY_PANELS_ENABLED&&<ProductReviews preview key={product.id} productId={product.id} variantId={variant?.id} variantName={variant?.name} variantOptions={product.variants}/>}
       {related.length>0&&<RelatedProducts title={`More ${departmentName(section).toLowerCase()}`} products={related} href={`/store/collections/${section}`}/>}

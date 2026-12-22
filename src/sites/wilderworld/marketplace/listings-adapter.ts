@@ -42,3 +42,10 @@ export function createListingsMarketAdapter(basePath = '/api/market/listings'): 
     },
   };
 }
+
+/**
+ * A single shared adapter instance. The panel re-reads whenever its `adapter`
+ * reference changes, so call sites must pass a STABLE adapter — this stateless
+ * singleton — rather than creating one inline (which would refetch every render).
+ */
+export const liveMarketAdapter = createListingsMarketAdapter();
