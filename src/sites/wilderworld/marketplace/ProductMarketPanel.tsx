@@ -14,6 +14,7 @@ import {DEMO_WILD_RATE,formatPreviewMoney,makeCurrencyPreviewDraft,previewUsdEqu
 import DemoWildPriceQuote from './DemoWildPriceQuote';
 import MarketOverview, {uniqueMarketVariants, type MarketVariant} from './MarketOverview';
 import styles from './ProductMarketPanel.module.css';
+import { buyListing } from '@/features/marketplace/client';
 
 export type ProductMarketPanelProps = {
   productId:string;
@@ -73,6 +74,19 @@ function TradeControls({target,snapshot,context,variantName,previewPriceCents,no
   const [error,setError] = useState('');
   const [previewOpen,setPreviewOpen] = useState(false);
   const stats = demo??marketStats(snapshot,now);
+  // Live buy = accept the lowest ask. Its on-chain listingId is the last segment of
+  // the indexer listing id `{chainId}-{marketplace}-{listingId}`. The rail settles it.
+  const [submitting,setSubmitting] = useState(false);
+  const [txHash,setTxHash] = useState<string|null>(null);
+  const [submitError,setSubmitError] = useState('');
+  const buyListingId = demo ? null : (stats.asks[0]?.id.split('-').pop() ?? null);
+  async function handleBuy() {
+    if (!buyListingId || submitting) return;
+    setSubmitting(true); setSubmitError(''); setTxHash(null);
+    try { setTxHash(await buyListing(buyListingId)); }
+    catch (err) { setSubmitError(err instanceof Error ? err.message : 'The purchase could not be completed.'); }
+    finally { setSubmitting(false); }
+  }
   const currency:PreviewCurrency = side==='sell'?'WILD':paymentCurrency;
   const displayPrice = side==='buy'?stats.lowestAsk:stats.highestBid;
   const previewAmount = demo?usdCentsToPreviewMoney((side==='buy'?demo.lowestAsk:demo.highestBid).amount,currency):null;
@@ -94,11 +108,13 @@ function TradeControls({target,snapshot,context,variantName,previewPriceCents,no
       <p className={styles.selectedFinish}>{variantName}</p>
       {side==='buy'?<fieldset className={styles.currencyChoice}><legend>Payment currency</legend>{(['USD','WILD'] as const).map(value=><button type="button" key={value} aria-pressed={currency===value} onClick={()=>{setPaymentCurrency(value);setAmount('');setDraft(null);setError('');}}>{value}</button>)}</fieldset>:<p className={styles.currencyPolicy}>Listings are priced in WILD.</p>}
       <p className={styles.conversionNote}>{DEMO_WILD_RATE.label}</p>
-      <button type="button" className={styles.tradeAction} disabled={!demo} aria-expanded={demo?previewOpen:undefined} onClick={()=>{setPreviewOpen(!previewOpen);setDraftOpen(false);}}>{demo?(side==='buy'?'Review purchase':'Review sale'):(side==='buy'?'Buy now':'Sell now')}<ArrowUpRight size={16}/></button>
+      <button type="button" className={styles.tradeAction} disabled={demo?false:(side!=='buy'||!gate.canPrepare||!buyListingId||submitting)} aria-expanded={demo?previewOpen:undefined} onClick={demo?()=>{setPreviewOpen(!previewOpen);setDraftOpen(false);}:(side==='buy'?handleBuy:undefined)}>{demo?(side==='buy'?'Review purchase':'Review sale'):(submitting?'Confirming…':side==='buy'?'Buy now':'Sell now')}<ArrowUpRight size={16}/></button>
+      {txHash&&<p className={styles.actionNote} role="status">Purchase settled.</p>}
+      {submitError&&<p className={styles.formError} role="alert">{submitError}</p>}
       <button type="button" className={styles.draftAction} aria-expanded={draftOpen} onClick={()=>{setDraftOpen(!draftOpen);setPreviewOpen(false);setError('');}}>{side==='buy'?'Draft a bid':'Draft a listing'}</button>
       {previewOpen&&previewAmount&&<div className={styles.transactionPreview} role="status"><strong>{side==='buy'?'Sample purchase':'Sample sale'}</strong><dl><div><dt>Item</dt><dd>{variantName}</dd></div><div><dt>Quantity</dt><dd>1</dd></div><div><dt>{side==='buy'?'Example ask':'Example bid'}</dt><dd>{formatPreviewMoney(previewAmount)}</dd></div></dl><FeePreview amount={previewAmount} side={side}/><p>Simulation only. No payment or ownership transfer.</p><button type="button" onClick={()=>setPreviewOpen(false)}>Close</button></div>}
       <p className={styles.actionNote}>1% seller marketplace fee · No buyer marketplace fee.</p>
-      {!draftOpen&&<p className={styles.actionNote}><LockKeyhole size={12}/>{demo?'Sample data · No funds or items move.':'Trading is coming soon.'}</p>}
+      {!draftOpen&&demo&&<p className={styles.actionNote}><LockKeyhole size={12}/>Sample data · No funds or items move.</p>}
       {draftOpen&&<form className={styles.draftForm} onSubmit={saveDraft}>
         <label htmlFor={inputId}>Your {side==='buy'?'bid':'asking price'} <span>{currency}</span></label>
         <input id={inputId} inputMode="decimal" autoComplete="off" placeholder="Enter amount" value={amount} onChange={event=>{setAmount(event.target.value);setDraft(null);setError('');}} aria-invalid={Boolean(error)}/>
@@ -108,7 +124,7 @@ function TradeControls({target,snapshot,context,variantName,previewPriceCents,no
         {draft&&<p className={styles.draftSaved} role="status">Draft saved in this view: {formatPreviewMoney(draft.amount)}.{draft.amount.currency==='WILD'?` Approx. ${formatPreviewMoney(previewUsdEquivalent(draft.amount))} at the sample rate.`:''} No order was placed.</p>}
         {draft&&<FeePreview amount={draft.amount} side={side}/>}
       </form>}
-      <details className={styles.requirements}><summary>{demo?'About this market':'Before you can trade'}</summary>{demo?<p>Prices, counterparties and sales are fictional examples for this selected item. They do not establish its value, supply or your ownership. Live trading will require verified market data and wallet settlement.</p>:<ul>{[...gate.reasons,'Order submission and final confirmation must be connected.'].map(reason=><li key={reason}>{reason}</li>)}</ul>}</details>
+      <details className={styles.requirements}><summary>{demo?'About this market':'Before you can trade'}</summary>{demo?<p>Prices, counterparties and sales are fictional examples for this selected item. They do not establish its value, supply or your ownership. Live trading will require verified market data and wallet settlement.</p>:<ul>{[...gate.reasons,...(side==='buy'?[]:['Order submission and final confirmation must be connected.'])].map(reason=><li key={reason}>{reason}</li>)}</ul>}</details>
       {typeof previewPriceCents==='number'&&Number.isSafeInteger(previewPriceCents)&&previewPriceCents>=0&&<p className={styles.referencePrice}>Store price <strong>{formatMoney({amount:String(previewPriceCents),currency:USD})}</strong><span>Separate from resale asks and bids.</span></p>}
     </div>
   </aside>;

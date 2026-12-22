@@ -54,7 +54,10 @@ export async function GET(request: Request): Promise<NextResponse> {
   );
   const tokens = inv?.items ?? [];
   if (tokens.length === 0) {
-    return json({ context: { wallet, ownership: 'not_owned', usage: 'unknown' }, listableTokenId: null });
+    // Not an owner: usage (the viewer's own equip-lock) is irrelevant to buying, the
+    // only action open to them, so report 'unlocked' to keep Buy enabled. List/sell
+    // stay gated on ownership regardless.
+    return json({ context: { wallet, ownership: 'not_owned', usage: 'unlocked' }, listableTokenId: null });
   }
 
   // Find the first unlocked (unequipped) token — the one the viewer could list. An
