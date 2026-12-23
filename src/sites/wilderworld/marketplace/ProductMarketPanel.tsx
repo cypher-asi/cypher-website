@@ -14,7 +14,7 @@ import {DEMO_WILD_RATE,formatPreviewMoney,makeCurrencyPreviewDraft,previewUsdEqu
 import DemoWildPriceQuote from './DemoWildPriceQuote';
 import MarketOverview, {uniqueMarketVariants, type MarketVariant} from './MarketOverview';
 import styles from './ProductMarketPanel.module.css';
-import { buyListing } from '@/features/marketplace/client';
+import { buyListing, cancelListing, listItem } from '@/features/marketplace/client';
 
 export type ProductMarketPanelProps = {
   productId:string;
@@ -27,6 +27,8 @@ export type ProductMarketPanelProps = {
   identity?:TokenMarketIdentity;
   adapter?:MarketReadAdapter;
   tradingContext?:TradingContext;
+  /** The viewer's own token for this edition that is free to list, from the trading-context route. */
+  listableTokenId?:string|null;
 };
 const unknownContext:TradingContext = {ownership:'unknown',usage:'unknown'};
 const dateLabel = (iso:string) => new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
@@ -65,7 +67,7 @@ function PriceChart({points,sample}:{points:ChartPoint[];sample:boolean}) {
   </div>;
 }
 
-function TradeControls({target,snapshot,context,variantName,previewPriceCents,now,demo}:{target:MarketTarget;snapshot:MarketSnapshot;context:TradingContext;variantName:string;previewPriceCents?:number|null;now:number;demo?:DemoMarket}) {
+function TradeControls({target,snapshot,context,variantName,previewPriceCents,now,demo,listableTokenId}:{target:MarketTarget;snapshot:MarketSnapshot;context:TradingContext;variantName:string;previewPriceCents?:number|null;now:number;demo?:DemoMarket;listableTokenId?:string|null}) {
   const [side,setSide] = useState<'buy'|'sell'>('buy');
   const [draftOpen,setDraftOpen] = useState(false);
   const [amount,setAmount] = useState('');
@@ -77,20 +79,39 @@ function TradeControls({target,snapshot,context,variantName,previewPriceCents,no
   // Live buy = accept the lowest ask. Its on-chain listingId is the last segment of
   // the indexer listing id `{chainId}-{marketplace}-{listingId}`. The rail settles it.
   const [submitting,setSubmitting] = useState(false);
-  const [txHash,setTxHash] = useState<string|null>(null);
+  const [settled,setSettled] = useState<string|null>(null);
   const [submitError,setSubmitError] = useState('');
+  const identity = target.identity;
   const buyListingId = demo ? null : (stats.asks[0]?.id.split('-').pop() ?? null);
-  async function handleBuy() {
-    if (!buyListingId || submitting) return;
-    setSubmitting(true); setSubmitError(''); setTxHash(null);
-    try { setTxHash(await buyListing(buyListingId)); }
-    catch (err) { setSubmitError(err instanceof Error ? err.message : 'The purchase could not be completed.'); }
+  // The viewer's own live ask for this edition (matched by wallet), so they can cancel it.
+  const myListingId = demo || !context.wallet ? null
+    : ((stats as ReturnType<typeof marketStats>).asks.find(ask=>ask.maker.toLowerCase()===context.wallet!.toLowerCase())?.id.split('-').pop() ?? null);
+  async function runTrade(action:()=>Promise<unknown>,success:string,fallback:string) {
+    if (submitting) return;
+    setSubmitting(true); setSubmitError(''); setSettled(null);
+    try { await action(); setSettled(success); }
+    catch (err) { setSubmitError(err instanceof Error ? err.message : fallback); }
     finally { setSubmitting(false); }
+  }
+  function handleBuy() {
+    if (!buyListingId) return;
+    void runTrade(()=>buyListing(buyListingId),'Purchase settled.','The purchase could not be completed.');
+  }
+  function handleList(priceWei:string) {
+    if (!identity || !listableTokenId) return;
+    void runTrade(()=>listItem({nftContract:identity.contract,tokenId:listableTokenId,amount:'1',price:priceWei}),'Listing created.','The listing could not be created.');
+  }
+  function handleCancel() {
+    if (!myListingId) return;
+    void runTrade(()=>cancelListing(myListingId),'Listing cancelled.','The listing could not be cancelled.');
   }
   const currency:PreviewCurrency = side==='sell'?'WILD':paymentCurrency;
   const displayPrice = side==='buy'?stats.lowestAsk:stats.highestBid;
   const previewAmount = demo?usdCentsToPreviewMoney((side==='buy'?demo.lowestAsk:demo.highestBid).amount,currency):null;
-  const gate = actionEligibility(side,snapshot,context,now);
+  // The Sell/List tab lists (creates an ask); eligibility is the 'list' action, not 'sell'.
+  const gate = actionEligibility(side==='sell'?'list':'buy',snapshot,context,now);
+  // The asking price the viewer has drafted, already in WILD wei (parsePreviewMoney scales by 1e18, no rate).
+  const draftPriceWei = draft && draft.amount.currency==='WILD' ? draft.amount.amount : null;
   const inputId = useId();
   function saveDraft(event:React.FormEvent) {
     event.preventDefault();
@@ -99,7 +120,7 @@ function TradeControls({target,snapshot,context,variantName,previewPriceCents,no
   }
   return <aside className={styles.trade} aria-label="Buy or sell this item">
     <div className={styles.tradeTabs} role="tablist" aria-label="Trade direction">
-      {(['buy','sell'] as const).map(value=><button key={value} role="tab" aria-selected={side===value} onClick={()=>{setSide(value);setAmount('');setDraftOpen(false);setDraft(null);setPreviewOpen(false);setError('');}}>{value==='buy'?'Buy / Bid':'Sell / List'}</button>)}
+      {(['buy','sell'] as const).map(value=><button key={value} role="tab" aria-selected={side===value} onClick={()=>{setSide(value);setAmount('');setDraftOpen(false);setDraft(null);setPreviewOpen(false);setError('');setSubmitError('');setSettled(null);}}>{value==='buy'?'Buy / Bid':'Sell / List'}</button>)}
     </div>
     <div className={styles.tradeBody}>
       <p className={styles.eyebrow}>{side==='buy'?'Lowest ask':'Highest bid'}</p>
@@ -108,9 +129,11 @@ function TradeControls({target,snapshot,context,variantName,previewPriceCents,no
       <p className={styles.selectedFinish}>{variantName}</p>
       {side==='buy'?<fieldset className={styles.currencyChoice}><legend>Payment currency</legend>{(['USD','WILD'] as const).map(value=><button type="button" key={value} aria-pressed={currency===value} onClick={()=>{setPaymentCurrency(value);setAmount('');setDraft(null);setError('');}}>{value}</button>)}</fieldset>:<p className={styles.currencyPolicy}>Listings are priced in WILD.</p>}
       <p className={styles.conversionNote}>{DEMO_WILD_RATE.label}</p>
-      <button type="button" className={styles.tradeAction} disabled={demo?false:(side!=='buy'||!gate.canPrepare||!buyListingId||submitting)} aria-expanded={demo?previewOpen:undefined} onClick={demo?()=>{setPreviewOpen(!previewOpen);setDraftOpen(false);}:(side==='buy'?handleBuy:undefined)}>{demo?(side==='buy'?'Review purchase':'Review sale'):(submitting?'Confirming…':side==='buy'?'Buy now':'Sell now')}<ArrowUpRight size={16}/></button>
-      {txHash&&<p className={styles.actionNote} role="status">Purchase settled.</p>}
+      <button type="button" className={styles.tradeAction} disabled={demo?false:(submitting||(side==='buy'?(!gate.canPrepare||!buyListingId):(!gate.canPrepare||!listableTokenId||!draftPriceWei)))} aria-expanded={demo?previewOpen:undefined} onClick={demo?()=>{setPreviewOpen(!previewOpen);setDraftOpen(false);}:(side==='buy'?handleBuy:()=>{if(draftPriceWei)handleList(draftPriceWei);})}>{demo?(side==='buy'?'Review purchase':'Review sale'):(submitting?'Confirming…':side==='buy'?'Buy now':'List now')}<ArrowUpRight size={16}/></button>
+      {settled&&<p className={styles.actionNote} role="status">{settled}</p>}
       {submitError&&<p className={styles.formError} role="alert">{submitError}</p>}
+      {!demo&&side==='sell'&&gate.canPrepare&&Boolean(listableTokenId)&&!draftPriceWei&&<p className={styles.actionNote}>Draft your asking price below, then List now.</p>}
+      {!demo&&myListingId&&<button type="button" className={styles.draftAction} disabled={submitting} onClick={handleCancel}>{submitting?'Confirming…':'Cancel your listing'}<ArrowUpRight size={16}/></button>}
       <button type="button" className={styles.draftAction} aria-expanded={draftOpen} onClick={()=>{setDraftOpen(!draftOpen);setPreviewOpen(false);setError('');}}>{side==='buy'?'Draft a bid':'Draft a listing'}</button>
       {previewOpen&&previewAmount&&<div className={styles.transactionPreview} role="status"><strong>{side==='buy'?'Sample purchase':'Sample sale'}</strong><dl><div><dt>Item</dt><dd>{variantName}</dd></div><div><dt>Quantity</dt><dd>1</dd></div><div><dt>{side==='buy'?'Example ask':'Example bid'}</dt><dd>{formatPreviewMoney(previewAmount)}</dd></div></dl><FeePreview amount={previewAmount} side={side}/><p>Simulation only. No payment or ownership transfer.</p><button type="button" onClick={()=>setPreviewOpen(false)}>Close</button></div>}
       <p className={styles.actionNote}>1% seller marketplace fee · No buyer marketplace fee.</p>
@@ -118,19 +141,19 @@ function TradeControls({target,snapshot,context,variantName,previewPriceCents,no
       {draftOpen&&<form className={styles.draftForm} onSubmit={saveDraft}>
         <label htmlFor={inputId}>Your {side==='buy'?'bid':'asking price'} <span>{currency}</span></label>
         <input id={inputId} inputMode="decimal" autoComplete="off" placeholder="Enter amount" value={amount} onChange={event=>{setAmount(event.target.value);setDraft(null);setError('');}} aria-invalid={Boolean(error)}/>
-        <p className={styles.actionNote}>Local draft for this finish only. It is not submitted or visible to buyers or sellers.</p>
+        <p className={styles.actionNote}>{side==='buy'?'Local draft for this finish only. It is not submitted or visible to buyers or sellers.':'Set your asking price, then List now above to submit the listing.'}</p>
         {error&&<p className={styles.formError} role="alert">{error}</p>}
         <button className={styles.saveDraft} type="submit">Save draft</button>
         {draft&&<p className={styles.draftSaved} role="status">Draft saved in this view: {formatPreviewMoney(draft.amount)}.{draft.amount.currency==='WILD'?` Approx. ${formatPreviewMoney(previewUsdEquivalent(draft.amount))} at the sample rate.`:''} No order was placed.</p>}
         {draft&&<FeePreview amount={draft.amount} side={side}/>}
       </form>}
-      <details className={styles.requirements}><summary>{demo?'About this market':'Before you can trade'}</summary>{demo?<p>Prices, counterparties and sales are fictional examples for this selected item. They do not establish its value, supply or your ownership. Live trading will require verified market data and wallet settlement.</p>:<ul>{[...gate.reasons,...(side==='buy'?[]:['Order submission and final confirmation must be connected.'])].map(reason=><li key={reason}>{reason}</li>)}</ul>}</details>
+      <details className={styles.requirements}><summary>{demo?'About this market':'Before you can trade'}</summary>{demo?<p>Prices, counterparties and sales are fictional examples for this selected item. They do not establish its value, supply or your ownership. Live trading will require verified market data and wallet settlement.</p>:<ul>{gate.reasons.map(reason=><li key={reason}>{reason}</li>)}</ul>}</details>
       {typeof previewPriceCents==='number'&&Number.isSafeInteger(previewPriceCents)&&previewPriceCents>=0&&<p className={styles.referencePrice}>Store price <strong>{formatMoney({amount:String(previewPriceCents),currency:USD})}</strong><span>Separate from resale asks and bids.</span></p>}
     </div>
   </aside>;
 }
 
-export default function ProductMarketPanel({productId,variantId,variantName,previewPriceCents,variants,onVariantSelect,identity,adapter=unconfiguredMarketAdapter,tradingContext=unknownContext}:ProductMarketPanelProps) {
+export default function ProductMarketPanel({productId,variantId,variantName,previewPriceCents,variants,onVariantSelect,identity,adapter=unconfiguredMarketAdapter,tradingContext=unknownContext,listableTokenId=null}:ProductMarketPanelProps) {
   const identityKey = identity ? JSON.stringify(identity) : '';
   const target = useMemo<MarketTarget>(()=>({productId,variantId,...(identity?{identity}:{} )}),[productId,variantId,identityKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const key = marketTargetKey(target);
@@ -193,7 +216,7 @@ export default function ProductMarketPanel({productId,variantId,variantName,prev
           {sample?[{label:'Asks',rows:demo.asks},{label:'Bids',rows:demo.bids}].map(group=><div key={group.label}><div className={styles.bookHeader}><span>{group.label} · Demo</span><span>Price / Qty</span></div>{group.rows.map(order=><div key={order.id} className={styles.bookRow}><span>{order.label}</span><strong>{formatMoney(order.price)} <small>× {order.quantity}</small></strong></div>)}</div>):[{label:'Asks',rows:stats.asks},{label:'Bids',rows:stats.bids}].map(group=><div key={group.label}><div className={styles.bookHeader}><span>{group.label}</span><span>Price</span></div>{group.rows.length?group.rows.slice(0,5).map(order=><div key={order.id} className={styles.bookRow}><span title={order.maker}>{shortAddress(order.maker)}</span><strong>{formatMoney(order.price)}</strong></div>):<p className={styles.bookEmpty}>{current.status==='live'?`No current ${group.label.toLowerCase()}`:'Awaiting live market data'}</p>}</div>)}
         </div>:sample?<div className={styles.historyWrap}><table className={styles.history}><caption className={styles.tableCaption}>Illustrative sales · No blockchain transactions</caption><thead><tr><th>Date</th><th>Price</th><th>Qty</th><th>Record</th></tr></thead><tbody>{[...demo.sales].reverse().slice(0,10).map((sale,index)=><tr key={sale.id}><td>{dateLabel(sale.timestamp)} <span className={styles.time}>{new Date(sale.timestamp).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'UTC'})} UTC</span></td><td>{formatMoney(sale.price)}</td><td>{sale.quantity}</td><td>Demo sale {String(index+1).padStart(2,'0')}</td></tr>)}</tbody></table></div>:stats.trades.length?<div className={styles.historyWrap}><table className={styles.history}><thead><tr><th>Date</th><th>Price</th><th>Qty</th><th>Transaction</th></tr></thead><tbody>{stats.trades.slice(0,10).map(trade=><tr key={`${trade.chainId}:${trade.txHash}:${trade.logIndex}`}><td>{dateLabel(trade.timestamp)}</td><td>{formatMoney(trade.price)}</td><td>{trade.quantity}</td><td><span title={`${trade.txHash} · ${trade.provider}`}>{shortAddress(trade.txHash)}</span></td></tr>)}</tbody></table></div>:<div className={styles.historyEmpty}><strong>No verified trade history yet.</strong><p>Completed sales will show their date, price and transaction here.</p></div>}
       </div>
-      <TradeControls key={`${key}:${sample}`} target={target} snapshot={display} context={tradingContext} variantName={variantName} previewPriceCents={previewPriceCents} now={now} demo={sample?demo:undefined}/>
+      <TradeControls key={`${key}:${sample}`} target={target} snapshot={display} context={tradingContext} variantName={variantName} previewPriceCents={previewPriceCents} now={now} demo={sample?demo:undefined} listableTokenId={listableTokenId}/>
     </div>}
     </div>
   </section>;

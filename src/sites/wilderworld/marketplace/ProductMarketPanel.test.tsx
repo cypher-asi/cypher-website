@@ -68,7 +68,7 @@ describe('product market preview',()=>{
     fireEvent.click(screen.getByRole('button',{name:'View live data'}));
     expect(screen.getByRole('button',{name:'Buy now'})).toBeDisabled();
     fireEvent.click(screen.getByRole('tab',{name:'Sell / List'}));
-    expect(screen.getByRole('button',{name:'Sell now'})).toBeDisabled();
+    expect(screen.getByRole('button',{name:'List now'})).toBeDisabled();
   });
   it('offers USD or WILD for purchases, with one explicit demo conversion and no buyer surcharge',()=>{
     render(<ProductMarketPanel productId="item-1" variantId="finish-1" variantName="Silver" previewPriceCents={1200}/>);
