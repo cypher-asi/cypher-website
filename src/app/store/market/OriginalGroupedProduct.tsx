@@ -67,7 +67,7 @@ export default function OriginalGroupedProduct({family,initialVariant}:{family:O
       </div>
       <section className={styles.productDetails}><header><p className={styles.kicker}>The details</p><h2 className={typography.title}>Built for your loadout.</h2></header><div className={styles.detailColumns}><dl className={styles.traits}>{family.traits.map(t=><div key={t.type}><dt>{t.type}</dt><dd>{t.value}</dd></div>)}</dl><div className={styles.collectibleNotes}><h3>One item. Different editions.</h3><p>Switch versions to see the matching rarity, material and colors. Each version has its own market; a listing always refers to a specific owned copy.</p><h3>In the simulation</h3><p>Availability and use follow the original collection and current game build. Appearance traits do not establish performance bonuses, upgrade effects or compatibility.</p></div></div></section>
       {STORE_SECONDARY_PANELS_ENABLED&&<div id="item-market" className={styles.productMarket}>
-        <ProductMarketPanel productId={productId} variantId={edition.id} variantName={`${family.name} · ${label(edition)}`} variants={variantOptions} onVariantSelect={choose}/>
+        <ProductMarketPanel productId={productId} variantId={edition.id} variantName={`${family.name} · ${label(edition)}`}/>
         <ProductReviews preview key={productId} productId={productId} variantId={edition.id} variantName={label(edition)} variantOptions={variantOptions}/>
       </div>}
     </div>

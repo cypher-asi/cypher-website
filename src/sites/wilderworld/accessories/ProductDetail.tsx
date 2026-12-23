@@ -102,7 +102,7 @@ export default function ProductDetail({ product, initialColor, editionIdentities
           ]}/>
         </section>
       </div>
-      {STORE_TRADING_ENABLED&&color&&<ProductMarketPanel productId={product.id} variantId={color.id} variantName={color.name} previewPriceCents={marketProduct.priceCents} identity={editionIdentities?.[color.id]??undefined} adapter={liveMarketAdapter} tradingContext={tradingContext} listableTokenId={listableTokenId} variants={materialOptions.map(option=>({id:option.id,name:option.name,previewPriceCents:marketProduct.priceCents}))} onVariantSelect={selectColor}/>}
+      {STORE_TRADING_ENABLED&&color&&<ProductMarketPanel productId={product.id} variantId={color.id} variantName={color.name} previewPriceCents={marketProduct.priceCents} identity={editionIdentities?.[color.id]??undefined} adapter={liveMarketAdapter} tradingContext={tradingContext} listableTokenId={listableTokenId}/>}
       {STORE_SECONDARY_PANELS_ENABLED&&color&&<LocalListingPanel productId={product.id} variantId={color.id} variantName={color.name}/>}
       {STORE_SECONDARY_PANELS_ENABLED&&<ProductReviews preview key={product.id} productId={product.id} variantId={color?.id} variantName={color?.name} variantOptions={materialOptions}/>}
     </main>
