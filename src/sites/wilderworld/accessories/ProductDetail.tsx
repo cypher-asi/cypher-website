@@ -3,7 +3,7 @@ import ProductRating from '../marketplace/ProductRating';
 import ProductTradingCard from '../marketplace/ProductTradingCard';
 import EditionSummary from '../marketplace/EditionSummary';
 import WildPriceQuote from '../marketplace/WildPriceQuote';
-import { STORE_SECONDARY_PANELS_ENABLED, STORE_TRADING_ENABLED } from '../marketplace/launch-flags';
+import { STORE_SECONDARY_PANELS_ENABLED, STORE_CATALOGUE_TRADING_ENABLED, STORE_TRADING_ENABLED } from '../marketplace/launch-flags';
 import { liveMarketAdapter } from '../marketplace/listings-adapter';
 import { useTradingContext } from '../marketplace/useTradingContext';
 import type { TokenMarketIdentity } from '../marketplace/market-data';
@@ -63,7 +63,7 @@ export default function ProductDetail({ product, initialColor, editionIdentities
   }, [product.id]);
   const color = materialOptions.find(item => item.id === colorId) ?? defaultColor;
   // The viewer's trading context for the selected edition, only when trading is live.
-  const tradingIdentity = STORE_TRADING_ENABLED && color ? editionIdentities?.[color.id] ?? undefined : undefined;
+  const tradingIdentity = STORE_TRADING_ENABLED && STORE_CATALOGUE_TRADING_ENABLED && color ? editionIdentities?.[color.id] ?? undefined : undefined;
   const { context: tradingContext, listableTokenId, refresh: refreshTradingContext } = useTradingContext(tradingIdentity);
   const originalColor = marketProduct.sourceVariants?.find(item=>item.id===colorId)?.image===color?.image?product.colorways.find(item => item.id === colorId):undefined;
   const editorials = approvedProductEditorials(product.id,color?.id);
@@ -102,7 +102,7 @@ export default function ProductDetail({ product, initialColor, editionIdentities
           ]}/>
         </section>
       </div>
-      {STORE_TRADING_ENABLED&&color&&<ProductMarketPanel productId={product.id} variantId={color.id} variantName={color.name} previewPriceCents={marketProduct.priceCents} identity={editionIdentities?.[color.id]??undefined} adapter={liveMarketAdapter} tradingContext={tradingContext} listableTokenId={listableTokenId} onContextStale={refreshTradingContext}/>}
+      {STORE_TRADING_ENABLED&&STORE_CATALOGUE_TRADING_ENABLED&&color&&<ProductMarketPanel productId={product.id} variantId={color.id} variantName={color.name} previewPriceCents={marketProduct.priceCents} identity={editionIdentities?.[color.id]??undefined} adapter={liveMarketAdapter} tradingContext={tradingContext} listableTokenId={listableTokenId} onContextStale={refreshTradingContext}/>}
       {STORE_SECONDARY_PANELS_ENABLED&&color&&<LocalListingPanel productId={product.id} variantId={color.id} variantName={color.name}/>}
       {STORE_SECONDARY_PANELS_ENABLED&&<ProductReviews preview key={product.id} productId={product.id} variantId={color?.id} variantName={color?.name} variantOptions={materialOptions}/>}
     </main>

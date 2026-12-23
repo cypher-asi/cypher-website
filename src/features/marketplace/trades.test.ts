@@ -16,7 +16,9 @@ const h = vi.hoisted(() => ({
   parseEventLogs: vi.fn(),
   readContract: vi.fn(),
   waitForReceipt: vi.fn(),
+  assertTradeable: vi.fn(),
 }));
+vi.mock('./tradeable', () => ({ assertTradeable: h.assertTradeable }));
 vi.mock('./custody', () => ({ getCustodialSigner: h.getCustodialSigner, sendCustodialCalls: h.sendCustodialCalls }));
 vi.mock('./wild', () => ({ readWildBalance: h.readWildBalance }));
 vi.mock('thirdweb', () => ({
@@ -50,6 +52,7 @@ async function thrown(fn: () => Promise<unknown>): Promise<MarketplaceError> {
 }
 
 beforeEach(() => {
+  h.assertTradeable.mockReset().mockResolvedValue(undefined);
   h.getCustodialSigner.mockReset().mockResolvedValue(SIGNER);
   h.sendCustodialCalls.mockReset().mockResolvedValue('0xTX');
   h.readWildBalance.mockReset().mockResolvedValue(BigInt('5000'));
@@ -99,6 +102,29 @@ describe('executeBuy', () => {
     const err = await thrown(() => executeBuy(IDENTITY, BigInt(7)));
     expect(err.statusCode).toBe(400);
     expect(h.sendCustodialCalls).not.toHaveBeenCalled();
+  });
+});
+
+describe('items that cannot be traded', () => {
+  beforeEach(() => {
+    h.assertTradeable.mockRejectedValue(new MarketplaceError(403, 'This item cannot be traded yet.'));
+  });
+
+  it('are not bought: the item checked is the one on chain, and nothing is sent', async () => {
+    const err = await thrown(() => executeBuy(IDENTITY, BigInt(7)));
+    expect(err.statusCode).toBe(403);
+    expect(h.assertTradeable).toHaveBeenCalledWith('0xNFT', BigInt(1));
+    expect(h.sendCustodialCalls).not.toHaveBeenCalled();
+  });
+
+  it('are not listed', async () => {
+    const err = await thrown(() => executeList(IDENTITY, { nftContract: '0xNFT', tokenId: BigInt(3), amount: BigInt(1), price: PRICE }));
+    expect(err.statusCode).toBe(403);
+    expect(h.sendCustodialCalls).not.toHaveBeenCalled();
+  });
+
+  it('can still be cancelled', async () => {
+    await expect(executeCancel(IDENTITY, BigInt(7))).resolves.toBe('0xTX');
   });
 });
 

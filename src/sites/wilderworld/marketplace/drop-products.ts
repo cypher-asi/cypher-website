@@ -7,6 +7,7 @@ import {
   automatedDropEditionQuantity,
   automatedDropPriceCents,
   automatedRetiredVariantIds,
+  isAutomatedDropVariant,
 } from './daily-drops/integration';
 
 /**
@@ -51,6 +52,11 @@ export function dropEditionQuantity(variantId: string): number | undefined {
   if (Object.hasOwn(DROP_EDITION_QUANTITY, variantId)) return DROP_EDITION_QUANTITY[variantId];
   // Automated daily drops carry their cap on the queue row.
   return automatedDropEditionQuantity(variantId);
+}
+
+/** True when a variant is a daily drop, whether upcoming, live or retired. */
+export function isDropVariant(variantId: string): boolean {
+  return Object.hasOwn(DROP_EDITION_QUANTITY, variantId) || isAutomatedDropVariant(variantId);
 }
 
 // Drops retired from sale. They stay visible in the store but read "sold out" and the

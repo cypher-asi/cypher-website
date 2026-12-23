@@ -5,7 +5,7 @@ import ProductRating from './ProductRating';
 import ProductTradingCard from './ProductTradingCard';
 import EditionSummary from './EditionSummary';
 import WildPriceQuote from './WildPriceQuote';
-import { STORE_SECONDARY_PANELS_ENABLED, STORE_TRADING_ENABLED } from './launch-flags';
+import { STORE_SECONDARY_PANELS_ENABLED, STORE_CATALOGUE_TRADING_ENABLED, STORE_TRADING_ENABLED } from './launch-flags';
 import { liveMarketAdapter } from './listings-adapter';
 import { useTradingContext } from './useTradingContext';
 import type { TokenMarketIdentity } from './market-data';
@@ -50,7 +50,7 @@ export function MarketplaceProduct({id,initialVariant,editionIdentities}:{id:str
   const variant=product.variants.find(v=>v.id===variantId);
   // The viewer's trading context for the selected edition (wallet/ownership/equip-lock),
   // only when trading is live and the variant is an on-chain edition.
-  const tradingIdentity = STORE_TRADING_ENABLED && variant ? editionIdentities?.[variant.id] ?? undefined : undefined;
+  const tradingIdentity = STORE_TRADING_ENABLED && STORE_CATALOGUE_TRADING_ENABLED && variant ? editionIdentities?.[variant.id] ?? undefined : undefined;
   const { context: tradingContext, listableTokenId, refresh: refreshTradingContext } = useTradingContext(tradingIdentity);
   const [galleryImage,setGalleryImage]=useState<string>();
   const selectedImage=variant?variant.image:product.image;
@@ -101,7 +101,7 @@ export function MarketplaceProduct({id,initialVariant,editionIdentities}:{id:str
           {isLegacy&&<details className={styles.detailAccordion}><summary>About these material studies</summary><p>Visual material studies only. These are not additional editions or colors granted to existing owners.</p>{product.imageSourceReference&&<a href={product.imageSourceReference} target="_blank" rel="noreferrer">Official Trinity Totem reference <ArrowUpRight size={13}/></a>}</details>}
         </section>
       </div>
-      {STORE_TRADING_ENABLED&&variant&&<ProductMarketPanel productId={product.id} variantId={variant.id} variantName={variant.name} previewPriceCents={product.priceCents} identity={editionIdentities?.[variant.id]??undefined} adapter={liveMarketAdapter} tradingContext={tradingContext} listableTokenId={listableTokenId} onContextStale={refreshTradingContext}/>}
+      {STORE_TRADING_ENABLED&&STORE_CATALOGUE_TRADING_ENABLED&&variant&&<ProductMarketPanel productId={product.id} variantId={variant.id} variantName={variant.name} previewPriceCents={product.priceCents} identity={editionIdentities?.[variant.id]??undefined} adapter={liveMarketAdapter} tradingContext={tradingContext} listableTokenId={listableTokenId} onContextStale={refreshTradingContext}/>}
       {STORE_SECONDARY_PANELS_ENABLED&&variant&&<LocalListingPanel productId={product.id} variantId={variant.id} variantName={variant.name}/>}
       {STORE_SECONDARY_PANELS_ENABLED&&<ProductReviews preview key={product.id} productId={product.id} variantId={variant?.id} variantName={variant?.name} variantOptions={product.variants}/>}
       {related.length>0&&<RelatedProducts title={`More ${departmentName(section).toLowerCase()}`} products={related} href={`/store/collections/${section}`}/>}

@@ -108,6 +108,11 @@ export function isAutomatedDrop(productId: string): boolean {
   return automatedQueue.some((entry) => entry.assetId === productId);
 }
 
+/** Whether a variantId belongs to an automated drop (live, retired or upcoming). */
+export function isAutomatedDropVariant(variantId: string): boolean {
+  return automatedQueue.some((entry) => entry.variantId === variantId);
+}
+
 /** An automated drop as a store product by its productId, for catalogue lookups. */
 export function automatedProductById(productId: string): MarketProduct | undefined {
   const drop = automatedQueue.find((entry) => entry.assetId === productId);

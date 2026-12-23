@@ -25,6 +25,7 @@ import { getCustodialSigner, sendCustodialCalls, type CustodialSigner } from './
 import { readWildBalance } from './wild';
 import type { ZeroIdentity } from './auth';
 import { MarketplaceError } from './http';
+import { assertTradeable } from './tradeable';
 import { LEGACY_MARKETPLACE_ADDRESS, sameAddress } from './listing-id';
 
 // The marketplace `Listed` event — `listingId` is the first indexed field, so
@@ -50,6 +51,8 @@ const ERC20_APPROVE_METHOD = 'function approve(address spender, uint256 amount) 
 
 // Tuple indices of the `listings` getter return (see the Listing struct).
 const LISTING_SELLER_INDEX = 0;
+const LISTING_NFT_INDEX = 1;
+const LISTING_TOKEN_INDEX = 2;
 const LISTING_PRICE_INDEX = 4;
 const LISTING_ACTIVE_INDEX = 6;
 
@@ -79,6 +82,7 @@ export async function executeList(
   identity: ZeroIdentity,
   params: ListParams,
 ): Promise<{ transactionHash: string; listingId: string | null }> {
+  await assertTradeable(params.nftContract, params.tokenId);
   const signer = await getCustodialSigner(identity);
   const marketplace = marketplaceContract(signer);
   const nft = getContract({
@@ -141,7 +145,8 @@ export async function executeBuy(
   }
   const marketplace = marketplaceContract(signer);
 
-  const { price, seller } = await readActiveListing(marketplace, listingId);
+  const { price, seller, nftContract, tokenId } = await readActiveListing(marketplace, listingId);
+  await assertTradeable(nftContract, tokenId);
   // Defence in depth (the UI hides Buy on your own listing): buying your own
   // listing only burns the marketplace fee, so reject it server-side too.
   if (seller.toLowerCase() === identity.zeroWalletAddress.toLowerCase()) {
@@ -205,11 +210,11 @@ export async function executeCancel(
   return sendCustodialCalls(signer, [cancel]);
 }
 
-/** Read a listing's price + seller from the contract; throw if it is not active. */
+/** Read a listing's item, price + seller from the contract; throw if it is not active. */
 async function readActiveListing(
   marketplace: ReturnType<typeof marketplaceContract>,
   listingId: bigint,
-): Promise<{ price: bigint; seller: string }> {
+): Promise<{ price: bigint; seller: string; nftContract: string; tokenId: bigint }> {
   const listing = await readContract({
     contract: marketplace,
     method: LISTINGS_METHOD,
@@ -226,5 +231,7 @@ async function readActiveListing(
   return {
     price: listing[LISTING_PRICE_INDEX] as bigint,
     seller: listing[LISTING_SELLER_INDEX] as string,
+    nftContract: listing[LISTING_NFT_INDEX] as string,
+    tokenId: listing[LISTING_TOKEN_INDEX] as bigint,
   };
 }

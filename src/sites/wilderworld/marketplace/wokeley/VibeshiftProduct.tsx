@@ -12,6 +12,7 @@ import { formatUsd } from '../../accessories/pricing';
 import type { CartLine, StoreOrderStatus } from '@/features/store/types';
 import product from '../../accessories/ProductDetail.module.css';
 import item from '../GameProductDetails.module.css';
+import DropMarket from '../daily-drops/DropMarket';
 import styles from './VibeshiftProduct.module.css';
 
 // The one on-chain edition this drop sells. Price and editionId resolve server-side
@@ -165,6 +166,7 @@ export default function VibeshiftProduct() {
         </section>
         <PreviewDetails onBuy={() => { setDelivery(null); setCheckoutOpen(true); }} soldOut={soldOut}/>
       </div>
+      <DropMarket productId={PRODUCT_ID} variantId={VARIANT_ID} variantName="Sand / Smoke" soldOut={soldOut}/>
     </div>
     <section className={styles.film} data-product-film aria-label="VIBESHIFT film">
       <Film controls/>

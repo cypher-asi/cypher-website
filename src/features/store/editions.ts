@@ -71,3 +71,10 @@ export function resolveEditionId(productId: string, variantId: string): string {
   const { editions } = catalogueIds as { editions: CatalogueEdition[] };
   return resolveEditionIdFrom(editions, productId, variantId);
 }
+
+/** The catalogue entry an on-chain editionId belongs to, or undefined when it is not ours. */
+export function findEdition(editionId: string): CatalogueEdition | undefined {
+  const { editions } = catalogueIds as { editions: CatalogueEdition[] };
+  const wanted = editionId.toLowerCase();
+  return editions.find((edition) => edition.editionId.toLowerCase() === wanted);
+}

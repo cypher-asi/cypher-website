@@ -19,3 +19,10 @@ export const STORE_SECONDARY_PANELS_ENABLED = false;
  * once the editionId indexer is deployed and the executor is wired.
  */
 export const STORE_TRADING_ENABLED = false;
+
+/**
+ * Trading for the regular clothing catalogue. While false, only daily drops trade, and
+ * only once they are sold out or retired. Read by the product pages and by the server
+ * check on list and buy (`tradeable.ts`), so the two always agree.
+ */
+export const STORE_CATALOGUE_TRADING_ENABLED: boolean = false;

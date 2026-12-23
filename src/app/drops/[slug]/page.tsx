@@ -26,5 +26,7 @@ export default async function Page({ params }: Props) {
   // Hidden until it goes live, unless the queue preview flag is on (for staging).
   const preview = process.env.NEXT_PUBLIC_DROP_QUEUE_PREVIEW === '1';
   if (!preview && !dropIsRevealed(drop, dropNow())) notFound();
-  return <DropProduct drop={drop} />;
+  // Deferred import: market-identity is server-only and stays off this module's top level.
+  const { marketIdentity } = await import('@/sites/wilderworld/marketplace/market-identity');
+  return <DropProduct drop={drop} identity={marketIdentity(drop.assetId, drop.variantId)} />;
 }
