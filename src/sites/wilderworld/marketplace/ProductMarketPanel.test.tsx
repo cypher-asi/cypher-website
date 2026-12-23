@@ -76,6 +76,31 @@ describe('product market panel',()=>{
     expect(listItem).toHaveBeenCalledExactlyOnceWith({nftContract:identity.contract,tokenId:'935',amount:'1',price:wild(200)});
   });
 
+  it('never offers the item it just listed again, and re-reads ownership',async()=>{
+    vi.useFakeTimers();
+    const stale=vi.fn(), adapter=liveAdapter([]);
+    const panel=(token:string|null,variant='silver')=><ProductMarketPanel productId="item" variantId={variant} variantName="Silver" identity={identity} adapter={adapter} tradingContext={owner} listableTokenId={token} onContextStale={stale}/>;
+    let view!:ReturnType<typeof render>;
+    await act(async()=>{view=render(panel('935'));});
+    fireEvent.click(screen.getByRole('tab',{name:'List'}));
+    fireEvent.change(screen.getByLabelText(/Your asking price/),{target:{value:'200'}});
+    fireEvent.click(screen.getByRole('button',{name:'Review listing'}));
+    await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'List now'}));});
+    expect(screen.getByText('Listing created.')).toBeTruthy();
+    // The indexer still reports token 935 as free, also after leaving this colour and returning.
+    expect(screen.getByRole('button',{name:'Review listing'})).toBeDisabled();
+    expect(screen.getByText(/already listed this item/)).toBeTruthy();
+    await act(async()=>{view.rerender(panel(null,'gold'));});
+    await act(async()=>{view.rerender(panel('935'));});
+    fireEvent.click(screen.getByRole('tab',{name:'List'}));
+    expect(screen.getByRole('button',{name:'Review listing'})).toBeDisabled();
+    await act(async()=>{await vi.advanceTimersByTimeAsync(26_000);});
+    expect(stale).toHaveBeenCalledTimes(3);
+    // A second copy of the same item is a different token and can be listed.
+    await act(async()=>{view.rerender(panel('936'));});
+    expect(screen.getByRole('button',{name:'Review listing'})).toBeEnabled();
+  });
+
   it('rejects an invalid price and blocks listing an equipped item',async()=>{
     await show(liveAdapter([]),owner,'935');
     fireEvent.click(screen.getByRole('tab',{name:'List'}));

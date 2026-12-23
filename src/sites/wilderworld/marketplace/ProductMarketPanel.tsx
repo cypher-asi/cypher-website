@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect, useId, useMemo, useState} from 'react';
+import {useEffect, useId, useMemo, useRef, useState} from 'react';
 import {ArrowUpRight} from 'lucide-react';
 import { MARKETPLACE_FEE_POLICY, marketplaceFeeBreakdown } from '@/lib/marketplace-fees';
 import {
@@ -24,7 +24,12 @@ export type ProductMarketPanelProps = {
   tradingContext?:TradingContext;
   /** The viewer's own token for this edition that is free to list, from the trading-context route. */
   listableTokenId?:string|null;
+  /** Called when a trade may have changed the viewer's ownership, so the context is re-read. */
+  onContextStale?:()=>void;
 };
+/** A listing made on this page: the indexer does not report it until some blocks later. */
+type RecentListing = {tokenKey:string; listingId:string|null};
+const tokenKey = (contract:string,tokenId:string) => `${contract.toLowerCase()}:${tokenId}`;
 /** Re-read a live book well inside MAX_QUOTE_AGE_MS, after which its asks are dropped as stale. */
 const BOOK_REFRESH_MS = 30_000;
 const unknownContext:TradingContext = {ownership:'unknown',usage:'unknown'};
@@ -44,7 +49,7 @@ function ListingReview({price}:{price:AtomicMoney}) {
   </div>;
 }
 
-function TradeControls({target,snapshot,context,variantName,previewPriceCents,now,listableTokenId,onTraded}:{target:MarketTarget;snapshot:MarketSnapshot;context:TradingContext;variantName:string;previewPriceCents?:number|null;now:number;listableTokenId?:string|null;onTraded?:()=>void}) {
+function TradeControls({target,snapshot,context,variantName,previewPriceCents,now,listableTokenId,recentListings,onListed,onCancelled,onTraded}:{target:MarketTarget;snapshot:MarketSnapshot;context:TradingContext;variantName:string;previewPriceCents?:number|null;now:number;listableTokenId?:string|null;recentListings:RecentListing[];onListed:(listing:RecentListing)=>void;onCancelled:(listingId:string)=>void;onTraded:()=>void}) {
   const [side,setSide] = useState<'buy'|'list'>('buy');
   const [amount,setAmount] = useState('');
   // The reviewed asking price in WILD wei. Editing the amount clears it, so what is
@@ -63,12 +68,15 @@ function TradeControls({target,snapshot,context,variantName,previewPriceCents,no
   // The viewer's own live ask for this edition (matched by wallet), so they can cancel it.
   const wallet = context.wallet?.toLowerCase();
   const myListingId = wallet ? onChainListingId(stats.asks.find(ask=>ask.maker.toLowerCase()===wallet)?.id) : null;
-  const canList = gate.canPrepare&&Boolean(identity&&listableTokenId);
+  const justListed = Boolean(identity&&listableTokenId&&recentListings.some(item=>item.tokenKey===tokenKey(identity.contract,listableTokenId)));
+  const canList = gate.canPrepare&&Boolean(identity&&listableTokenId)&&!justListed;
+  const allListed = side==='list'&&gate.canPrepare&&!canList;
+  const reasons = allListed?['You have already listed this item. Cancel that listing to change its price.']:gate.reasons;
 
   async function runTrade(action:()=>Promise<unknown>,success:string,fallback:string) {
     if (submitting) return;
     setSubmitting(true); setSubmitError(''); setSettled(null);
-    try { await action(); setSettled(success); setAmount(''); setPrice(null); onTraded?.(); }
+    try { await action(); setSettled(success); setAmount(''); setPrice(null); onTraded(); }
     catch (err) { setSubmitError(err instanceof Error ? err.message : fallback); }
     finally { setSubmitting(false); }
   }
@@ -78,11 +86,14 @@ function TradeControls({target,snapshot,context,variantName,previewPriceCents,no
   }
   function handleList() {
     if (!identity || !listableTokenId || !price) return;
-    void runTrade(()=>listItem({nftContract:identity.contract,tokenId:listableTokenId,amount:'1',price:price.amount}),'Listing created.','The listing could not be created.');
+    void runTrade(async()=>{
+      const {listingId}=await listItem({nftContract:identity.contract,tokenId:listableTokenId,amount:'1',price:price.amount});
+      onListed({tokenKey:tokenKey(identity.contract,listableTokenId),listingId});
+    },'Listing created.','The listing could not be created.');
   }
   function handleCancel() {
     if (!myListingId) return;
-    void runTrade(()=>cancelListing(myListingId),'Listing cancelled.','The listing could not be cancelled.');
+    void runTrade(async()=>{await cancelListing(myListingId);onCancelled(myListingId);},'Listing cancelled.','The listing could not be cancelled.');
   }
   function reviewListing(event:React.FormEvent) {
     event.preventDefault();
@@ -115,13 +126,13 @@ function TradeControls({target,snapshot,context,variantName,previewPriceCents,no
       {submitError&&<p className={styles.formError} role="alert">{submitError}</p>}
       {myListingId&&<button type="button" className={styles.draftAction} disabled={submitting} onClick={handleCancel}>{submitting?'Confirming…':'Cancel your listing'}<ArrowUpRight size={16}/></button>}
       <p className={styles.actionNote}>1% seller marketplace fee · No buyer marketplace fee.</p>
-      {gate.reasons.length>0&&<details className={styles.requirements}><summary>Before you can trade</summary><ul>{gate.reasons.map(reason=><li key={reason}>{reason}</li>)}</ul></details>}
+      {reasons.length>0&&<details className={styles.requirements}><summary>Before you can trade</summary><ul>{reasons.map(reason=><li key={reason}>{reason}</li>)}</ul></details>}
       {typeof previewPriceCents==='number'&&Number.isSafeInteger(previewPriceCents)&&previewPriceCents>=0&&<p className={styles.referencePrice}>Store price <strong>{formatMoney({amount:String(previewPriceCents),currency:USD})}</strong><span>Separate from resale asks.</span></p>}
     </div>
   </aside>;
 }
 
-export default function ProductMarketPanel({productId,variantId,variantName,previewPriceCents,identity,adapter=unconfiguredMarketAdapter,tradingContext=unknownContext,listableTokenId=null}:ProductMarketPanelProps) {
+export default function ProductMarketPanel({productId,variantId,variantName,previewPriceCents,identity,adapter=unconfiguredMarketAdapter,tradingContext=unknownContext,listableTokenId=null,onContextStale}:ProductMarketPanelProps) {
   const identityKey = identity ? JSON.stringify(identity) : '';
   const target = useMemo<MarketTarget>(()=>({productId,variantId,...(identity?{identity}:{} )}),[productId,variantId,identityKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const key = marketTargetKey(target);
@@ -130,6 +141,10 @@ export default function ProductMarketPanel({productId,variantId,variantName,prev
   const [now,setNow] = useState(()=>Date.now());
   const [refreshNonce,setRefreshNonce] = useState(0);
   const [tradeTick,setTradeTick] = useState(0);
+  // Held here, not in the controls, so it survives switching to another colour and back.
+  const [recentListings,setRecentListings] = useState<RecentListing[]>([]);
+  const contextStale = useRef(onContextStale);
+  useEffect(()=>{contextStale.current=onContextStale;},[onContextStale]);
   // Clear stale data only when the target or adapter changes — not on a post-trade
   // refresh, which keeps the user's current view.
   useEffect(()=>{setSnapshot(emptyMarket(target));},[adapter,key]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -140,12 +155,12 @@ export default function ProductMarketPanel({productId,variantId,variantName,prev
     adapter.read(target,controller.signal).then(value=>{if(!controller.signal.aborted){setNow(Date.now());setSnapshot(validateSnapshot(value,target));}}).catch(()=>{if(!controller.signal.aborted)setSnapshot({...emptyMarket(target),status:'unavailable',message:'Market data is temporarily unavailable. Please try again later.'});}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});
     return()=>controller.abort();
   },[adapter,key,refreshNonce]); // eslint-disable-line react-hooks/exhaustive-deps
-  // After a trade, re-read the book a few times over ~25s. The order-book indexer only
+  // After a trade, re-read the book and the viewer's ownership a few times over ~25s. The order-book indexer only
   // reflects the Listed/Sold/Cancelled event after finality (several blocks), so a single
   // immediate refetch would miss it; this reconciles the panel without a page reload.
   useEffect(()=>{
     if(!tradeTick)return;
-    const timers=[5000,12000,25000].map(ms=>setTimeout(()=>setRefreshNonce(value=>value+1),ms));
+    const timers=[5000,12000,25000].map(ms=>setTimeout(()=>{setRefreshNonce(value=>value+1);contextStale.current?.();},ms));
     return()=>timers.forEach(clearTimeout);
   },[tradeTick]);
   // Keep a live book current while the page is open. A hidden tab is not polled, and
@@ -179,7 +194,7 @@ export default function ProductMarketPanel({productId,variantId,variantName,prev
         <div className={styles.bookHeader}><span>Asks</span><span>Price</span></div>
         {asks.length?asks.slice(0,5).map(order=><div key={order.id} className={styles.bookRow}><span title={order.maker}>{shortAddress(order.maker)}</span><strong>{formatMoney(order.price)}</strong></div>):<p className={styles.bookEmpty}>{current.status==='live'?'No current asks':'Awaiting live market data'}</p>}
       </div>
-      <TradeControls key={key} target={target} snapshot={current} context={tradingContext} variantName={variantName} previewPriceCents={previewPriceCents} now={now} listableTokenId={listableTokenId} onTraded={()=>setTradeTick(value=>value+1)}/>
+      <TradeControls key={key} target={target} snapshot={current} context={tradingContext} variantName={variantName} previewPriceCents={previewPriceCents} now={now} listableTokenId={listableTokenId} recentListings={recentListings} onListed={item=>setRecentListings(items=>[...items,item])} onCancelled={id=>setRecentListings(items=>items.filter(item=>item.listingId!==null&&item.listingId!==id))} onTraded={()=>setTradeTick(value=>value+1)}/>
     </div>
   </section>;
 }
