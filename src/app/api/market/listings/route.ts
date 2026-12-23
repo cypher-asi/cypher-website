@@ -7,6 +7,7 @@ import {
   type MarketplaceListing,
   type MarketplaceListingsResponse,
 } from '@/lib/indexer';
+import { listingsOnMarketplace } from '@/sites/wilderworld/marketplace/live-market';
 
 export const revalidate = 0;
 
@@ -23,8 +24,12 @@ const enc = encodeURIComponent;
  * client map + validate them into a MarketSnapshot, so the snapshot's on-chain
  * identity stays authored by the panel (and matches what it validates against).
  *
+ * Only listings on the marketplace this deployment trades on (`NFT_MARKETPLACE_ADDRESS`)
+ * are returned: the indexer also serves the other marketplace version, whose listings
+ * the trade rail cannot settle.
+ *
  * `configured:false` means trading is not wired on this deployment yet (no indexer
- * config) → the panel stays unconfigured rather than showing an empty "live" book.
+ * or marketplace config) → the panel stays unconfigured rather than showing an empty "live" book.
  * A genuine upstream failure is a loud 502 so the panel shows "unavailable".
  */
 export async function GET(request: Request): Promise<NextResponse> {
@@ -36,7 +41,8 @@ export async function GET(request: Request): Promise<NextResponse> {
     return NextResponse.json({ items: [], configured: true, error: true }, { status: 400 });
   }
 
-  if (!hasIndexerConfig()) {
+  const marketplace = process.env.NFT_MARKETPLACE_ADDRESS;
+  if (!hasIndexerConfig() || !marketplace) {
     return NextResponse.json({ items: [] as MarketplaceListing[], configured: false, error: false });
   }
 
@@ -47,5 +53,9 @@ export async function GET(request: Request): Promise<NextResponse> {
   if (!res) {
     return NextResponse.json({ items: [], configured: true, error: true }, { status: 502 });
   }
-  return NextResponse.json({ items: res.items, configured: true, error: false });
+  return NextResponse.json({
+    items: listingsOnMarketplace(res.items, marketplace),
+    configured: true,
+    error: false,
+  });
 }

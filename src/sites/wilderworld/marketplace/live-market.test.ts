@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { listingsToSnapshot, WILD_CURRENCY } from './live-market';
+import { listingsOnMarketplace, listingsToSnapshot, WILD_CURRENCY } from './live-market';
 import { marketStats, validateSnapshot, type MarketTarget } from './market-data';
 import type { MarketplaceListing } from '@/lib/indexer';
 
@@ -101,5 +101,23 @@ describe('listingsToSnapshot', () => {
     expect(snap.orders).toHaveLength(0);
     expect(snap.status).toBe('live');
     expect(() => validateSnapshot(snap, target, nowMs)).not.toThrow();
+  });
+});
+
+describe('listingsOnMarketplace', () => {
+  const V1 = '0x0bc542bd66170575a0970e0a27d10946e3f9f41c';
+  const V2 = '0x0a11948377b4E386D18B6d092b7e5ecA7B2b0e85';
+
+  it('keeps one marketplace when both use the same listing number', () => {
+    const rows = [
+      listing({ id: `9369-${V1}-12`, listingId: '12', priceRaw: '1' }),
+      listing({ id: `9369-${V2.toLowerCase()}-12`, listingId: '12', priceRaw: '2' }),
+    ];
+    expect(listingsOnMarketplace(rows, V2).map((l) => l.priceRaw)).toEqual(['2']);
+    expect(listingsOnMarketplace(rows, V1).map((l) => l.priceRaw)).toEqual(['1']);
+  });
+
+  it('drops a listing whose marketplace cannot be read', () => {
+    expect(listingsOnMarketplace([listing({ id: '12' })], V2)).toEqual([]);
   });
 });

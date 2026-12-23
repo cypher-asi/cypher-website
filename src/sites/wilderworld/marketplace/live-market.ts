@@ -32,6 +32,23 @@ const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
  *  needs expiresAt > now). */
 const NO_EXPIRY_MS = 100 * 365 * 24 * 60 * 60 * 1000; // ~100 years
 
+/**
+ * Keep only the listings that live on one marketplace contract.
+ *
+ * The indexer serves v1 and v2 listings together, and each contract numbers its own
+ * listings from zero. The trade rail settles on a single contract and is given only
+ * the listing number, so a listing from the other contract would buy or cancel an
+ * unrelated listing that happens to share its number.
+ */
+export function listingsOnMarketplace(
+  listings: readonly MarketplaceListing[],
+  marketplace: string,
+): MarketplaceListing[] {
+  const wanted = marketplace.toLowerCase();
+  // Indexer id: `{chainId}-{marketplace}-{listingId}`.
+  return listings.filter((l) => l.id.split('-')[1]?.toLowerCase() === wanted);
+}
+
 function isPositiveUint(raw: string): boolean {
   try {
     return BigInt(raw) > BigInt(0);
