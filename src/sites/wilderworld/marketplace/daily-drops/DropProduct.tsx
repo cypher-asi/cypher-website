@@ -11,6 +11,8 @@ import { formatUsd } from '../../accessories/pricing';
 import type { CartLine, StoreOrderStatus } from '@/features/store/types';
 import product from '../../accessories/ProductDetail.module.css';
 import item from '../GameProductDetails.module.css';
+import type { TokenMarketIdentity } from '../market-data';
+import DropMarket from './DropMarket';
 import styles from '../wokeley/VibeshiftProduct.module.css';
 import dropStyles from './drop-content.module.css';
 import { DropEdition, DropWordmark } from './drop-ui';
@@ -128,7 +130,7 @@ function DropCheckout({ drop, delivery, onDelivered, onClose, quantity }: {
   </div>;
 }
 
-export default function DropProduct({ drop }: { drop: QueuedDrop }) {
+export default function DropProduct({ drop, identity }: { drop: QueuedDrop; identity?: TokenMarketIdentity | null }) {
   const root = useRef<HTMLElement>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [delivery, setDelivery] = useState<StoreOrderStatus | null>(null);
@@ -176,6 +178,7 @@ export default function DropProduct({ drop }: { drop: QueuedDrop }) {
         </section>
         <DropDetails drop={drop} onBuy={() => { setDelivery(null); setCheckoutQuantity(quantity); setCheckoutOpen(true); }} availability={availability} refresh={refresh} quantity={quantity} onQuantity={(next) => setQuantity(Math.min(Math.max(1, next), max))} max={max}/>
       </div>
+      <DropMarket productId={drop.assetId} variantId={drop.variantId} variantName={dropColorway(drop)} soldOut={availability.remaining === 0} identity={identity}/>
     </div>
     <section className={styles.film} data-product-film aria-label={`${drop.name} film`}>
       <Film controls mediaBase={media} label={`${drop.brand} ${drop.name} film`}/>

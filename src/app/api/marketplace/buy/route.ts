@@ -4,12 +4,17 @@
  * the authoritative on-chain price + buy) as one sponsored, atomically-batched
  * UserOp.
  *
- * Body: { listingId: uint string }
+ * Body: { listingId: uint string, marketplace?: address the listing lives on }
  */
 import { NextResponse } from 'next/server';
 import { authenticate } from '@/features/marketplace/auth';
 import { executeBuy } from '@/features/marketplace/trades';
-import { marketplaceErrorResponse, parseUint, readJsonObject } from '@/features/marketplace/http';
+import {
+  marketplaceErrorResponse,
+  parseAddress,
+  parseUint,
+  readJsonObject,
+} from '@/features/marketplace/http';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +25,10 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     const listingId = parseUint(body.listingId, 'listingId', 0);
 
-    const transactionHash = await executeBuy(identity, listingId);
+    const marketplace =
+      body.marketplace === undefined ? undefined : parseAddress(body.marketplace, 'marketplace');
+
+    const transactionHash = await executeBuy(identity, listingId, marketplace);
     return NextResponse.json({ ok: true, transactionHash });
   } catch (err) {
     return marketplaceErrorResponse(err);

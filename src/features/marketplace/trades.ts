@@ -25,6 +25,8 @@ import { getCustodialSigner, sendCustodialCalls, type CustodialSigner } from './
 import { readWildBalance } from './wild';
 import type { ZeroIdentity } from './auth';
 import { MarketplaceError } from './http';
+import { assertTradeable } from './tradeable';
+import { LEGACY_MARKETPLACE_ADDRESS, sameAddress } from './listing-id';
 
 // The marketplace `Listed` event — `listingId` is the first indexed field, so
 // parsing it from the list tx receipt gives the new listing's id (the contract
@@ -49,6 +51,8 @@ const ERC20_APPROVE_METHOD = 'function approve(address spender, uint256 amount) 
 
 // Tuple indices of the `listings` getter return (see the Listing struct).
 const LISTING_SELLER_INDEX = 0;
+const LISTING_NFT_INDEX = 1;
+const LISTING_TOKEN_INDEX = 2;
 const LISTING_PRICE_INDEX = 4;
 const LISTING_ACTIVE_INDEX = 6;
 
@@ -59,11 +63,14 @@ export interface ListParams {
   price: bigint;
 }
 
-function marketplaceContract(signer: CustodialSigner) {
+function marketplaceContract(
+  signer: CustodialSigner,
+  address: string = signer.config.marketplaceAddress,
+) {
   return getContract({
     client: signer.client,
     chain: signer.chain,
-    address: signer.config.marketplaceAddress,
+    address,
   });
 }
 
@@ -75,6 +82,7 @@ export async function executeList(
   identity: ZeroIdentity,
   params: ListParams,
 ): Promise<{ transactionHash: string; listingId: string | null }> {
+  await assertTradeable(params.nftContract, params.tokenId);
   const signer = await getCustodialSigner(identity);
   const marketplace = marketplaceContract(signer);
   const nft = getContract({
@@ -120,13 +128,25 @@ export async function executeList(
 
 /**
  * Buy an active listing: approve the exact on-chain price of WILD, then buy.
- * Returns the transaction hash. Throws if the listing is not active.
+ * Returns the transaction hash. Throws if the listing is not active, or lives on a
+ * marketplace other than the current one (its number would name a different listing here).
  */
-export async function executeBuy(identity: ZeroIdentity, listingId: bigint): Promise<string> {
+export async function executeBuy(
+  identity: ZeroIdentity,
+  listingId: bigint,
+  listedOn?: string,
+): Promise<string> {
   const signer = await getCustodialSigner(identity);
+  if (listedOn && !sameAddress(listedOn, signer.config.marketplaceAddress)) {
+    throw new MarketplaceError(
+      409,
+      'This listing is on the previous marketplace and can only be cancelled by its seller.',
+    );
+  }
   const marketplace = marketplaceContract(signer);
 
-  const { price, seller } = await readActiveListing(marketplace, listingId);
+  const { price, seller, nftContract, tokenId } = await readActiveListing(marketplace, listingId);
+  await assertTradeable(nftContract, tokenId);
   // Defence in depth (the UI hides Buy on your own listing): buying your own
   // listing only burns the marketplace fee, so reject it server-side too.
   if (seller.toLowerCase() === identity.zeroWalletAddress.toLowerCase()) {
@@ -161,12 +181,25 @@ export async function executeBuy(identity: ZeroIdentity, listingId: bigint): Pro
 }
 
 /**
- * Cancel your own active listing (returns the escrowed NFT). Returns the
- * transaction hash. Seller-only is enforced on-chain (`NotSeller`).
+ * Cancel your own active listing, on the marketplace it lives on: the current one or the
+ * previous one, whose cancel returns the escrowed NFT. Returns the transaction hash.
+ * Seller-only is enforced on-chain (`NotSeller`).
  */
-export async function executeCancel(identity: ZeroIdentity, listingId: bigint): Promise<string> {
+export async function executeCancel(
+  identity: ZeroIdentity,
+  listingId: bigint,
+  listedOn?: string,
+): Promise<string> {
   const signer = await getCustodialSigner(identity);
-  const marketplace = marketplaceContract(signer);
+  const address = listedOn ?? signer.config.marketplaceAddress;
+  // The address comes from the client: only ever sign for our own marketplaces.
+  if (
+    !sameAddress(address, signer.config.marketplaceAddress) &&
+    !sameAddress(address, LEGACY_MARKETPLACE_ADDRESS)
+  ) {
+    throw new MarketplaceError(400, 'Unknown marketplace.');
+  }
+  const marketplace = marketplaceContract(signer, address);
 
   const cancel = prepareContractCall({
     contract: marketplace,
@@ -177,11 +210,11 @@ export async function executeCancel(identity: ZeroIdentity, listingId: bigint): 
   return sendCustodialCalls(signer, [cancel]);
 }
 
-/** Read a listing's price + seller from the contract; throw if it is not active. */
+/** Read a listing's item, price + seller from the contract; throw if it is not active. */
 async function readActiveListing(
   marketplace: ReturnType<typeof marketplaceContract>,
   listingId: bigint,
-): Promise<{ price: bigint; seller: string }> {
+): Promise<{ price: bigint; seller: string; nftContract: string; tokenId: bigint }> {
   const listing = await readContract({
     contract: marketplace,
     method: LISTINGS_METHOD,
@@ -198,5 +231,7 @@ async function readActiveListing(
   return {
     price: listing[LISTING_PRICE_INDEX] as bigint,
     seller: listing[LISTING_SELLER_INDEX] as string,
+    nftContract: listing[LISTING_NFT_INDEX] as string,
+    tokenId: listing[LISTING_TOKEN_INDEX] as bigint,
   };
 }

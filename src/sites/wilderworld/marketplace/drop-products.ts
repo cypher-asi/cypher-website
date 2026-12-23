@@ -7,6 +7,8 @@ import {
   automatedDropEditionQuantity,
   automatedDropPriceCents,
   automatedRetiredVariantIds,
+  dropExclusiveSaleOver,
+  isAutomatedDropVariant,
 } from './daily-drops/integration';
 
 /**
@@ -53,6 +55,11 @@ export function dropEditionQuantity(variantId: string): number | undefined {
   return automatedDropEditionQuantity(variantId);
 }
 
+/** True when a variant is a daily drop, whether upcoming, live or retired. */
+export function isDropVariant(variantId: string): boolean {
+  return Object.hasOwn(DROP_EDITION_QUANTITY, variantId) || isAutomatedDropVariant(variantId);
+}
+
 // Drops retired from sale. They stay visible in the store but read "sold out" and the
 // buy is disabled (UI via availability, and the checkout server-side), so they move to
 // the secondary market. Nothing is burned on chain; this just blocks the only mint
@@ -64,6 +71,15 @@ export function isRetiredDrop(variantId: string): boolean {
   // The static set covers 001-004; the automated set retires the previous drop
   // (including the last static drop, FACET) the moment a new one goes live.
   return RETIRED_DROP_VARIANTS.has(variantId) || automatedRetiredVariantIds().has(variantId);
+}
+
+/**
+ * True when players may trade a drop that has not sold every copy: 24 hours after its
+ * go-live, or once it is retired. A drop that sells every copy opens at once; callers
+ * check that against live supply.
+ */
+export function isDropTradingOpen(variantId: string): boolean {
+  return isRetiredDrop(variantId) || dropExclusiveSaleOver(variantId);
 }
 
 export const dropProducts: MarketProduct[] = [

@@ -16,7 +16,9 @@ const h = vi.hoisted(() => ({
   parseEventLogs: vi.fn(),
   readContract: vi.fn(),
   waitForReceipt: vi.fn(),
+  assertTradeable: vi.fn(),
 }));
+vi.mock('./tradeable', () => ({ assertTradeable: h.assertTradeable }));
 vi.mock('./custody', () => ({ getCustodialSigner: h.getCustodialSigner, sendCustodialCalls: h.sendCustodialCalls }));
 vi.mock('./wild', () => ({ readWildBalance: h.readWildBalance }));
 vi.mock('thirdweb', () => ({
@@ -50,6 +52,7 @@ async function thrown(fn: () => Promise<unknown>): Promise<MarketplaceError> {
 }
 
 beforeEach(() => {
+  h.assertTradeable.mockReset().mockResolvedValue(undefined);
   h.getCustodialSigner.mockReset().mockResolvedValue(SIGNER);
   h.sendCustodialCalls.mockReset().mockResolvedValue('0xTX');
   h.readWildBalance.mockReset().mockResolvedValue(BigInt('5000'));
@@ -102,6 +105,29 @@ describe('executeBuy', () => {
   });
 });
 
+describe('items that cannot be traded', () => {
+  beforeEach(() => {
+    h.assertTradeable.mockRejectedValue(new MarketplaceError(403, 'This item cannot be traded yet.'));
+  });
+
+  it('are not bought: the item checked is the one on chain, and nothing is sent', async () => {
+    const err = await thrown(() => executeBuy(IDENTITY, BigInt(7)));
+    expect(err.statusCode).toBe(403);
+    expect(h.assertTradeable).toHaveBeenCalledWith('0xNFT', BigInt(1));
+    expect(h.sendCustodialCalls).not.toHaveBeenCalled();
+  });
+
+  it('are not listed', async () => {
+    const err = await thrown(() => executeList(IDENTITY, { nftContract: '0xNFT', tokenId: BigInt(3), amount: BigInt(1), price: PRICE }));
+    expect(err.statusCode).toBe(403);
+    expect(h.sendCustodialCalls).not.toHaveBeenCalled();
+  });
+
+  it('can still be cancelled', async () => {
+    await expect(executeCancel(IDENTITY, BigInt(7))).resolves.toBe('0xTX');
+  });
+});
+
 describe('executeCancel', () => {
   it('cancels with a single call and no approval', async () => {
     const hash = await executeCancel(IDENTITY, BigInt(7));
@@ -129,5 +155,22 @@ describe('executeList', () => {
     h.waitForReceipt.mockRejectedValueOnce(new Error('rpc blip'));
     const result = await executeList(IDENTITY, params);
     expect(result).toEqual({ transactionHash: '0xTX', listingId: null });
+  });
+});
+
+describe('listings on the previous marketplace', () => {
+  const V1 = '0x0BC542bd66170575a0970E0A27d10946e3F9F41c';
+
+  it('cancels on the contract the listing lives on', async () => {
+    await executeCancel(IDENTITY, BigInt(12), V1.toLowerCase());
+    expect(h.getContract.mock.calls.map(([args]) => args.address)).toEqual([V1.toLowerCase()]);
+    expect(h.sendCustodialCalls).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses to buy there, and to cancel on an unknown contract', async () => {
+    expect((await thrown(() => executeBuy(IDENTITY, BigInt(12), V1))).statusCode).toBe(409);
+    const unknown = `0x${'99'.repeat(20)}`;
+    expect((await thrown(() => executeCancel(IDENTITY, BigInt(12), unknown))).statusCode).toBe(400);
+    expect(h.sendCustodialCalls).not.toHaveBeenCalled();
   });
 });

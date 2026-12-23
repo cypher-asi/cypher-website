@@ -17,6 +17,7 @@ import { formatUsd } from '../../accessories/pricing';
 import type { CartLine, StoreOrderStatus } from '@/features/store/types';
 import product from '../../accessories/ProductDetail.module.css';
 import item from '../GameProductDetails.module.css';
+import DropMarket from '../daily-drops/DropMarket';
 import styles from '../wokeley/VibeshiftProduct.module.css';
 
 // The one on-chain edition this drop sells. Price and editionId resolve server-side
@@ -144,6 +145,7 @@ export default function RoamProduct() {
         </section>
         <PreviewDetails onBuy={() => { setDelivery(null); setCheckoutOpen(true); }} availability={availability} refresh={refresh}/>
       </div>
+      <DropMarket productId={PRODUCT_ID} variantId={VARIANT_ID} variantName="Wiami Sand / Stone Sand" soldOut={availability.remaining === 0}/>
     </div>
     <section className={styles.film} data-product-film aria-label="DUSTWALK film">
       <Film controls mediaBase={ROAM.media} label="ROAM DUSTWALK film"/>
