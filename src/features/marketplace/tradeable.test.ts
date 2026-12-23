@@ -7,7 +7,7 @@ vi.mock('./custody', () => ({ getReadContext: () => ({ client: 'C', chain: 'CH' 
 vi.mock('@/features/store/drops', () => ({ dropAvailability: h.dropAvailability }));
 
 import { resolveEditionId } from '@/features/store/editions';
-import { queuedDrops } from '@/sites/wilderworld/marketplace/daily-drops/schedule';
+import { dropGoLiveAt, queuedDrops } from '@/sites/wilderworld/marketplace/daily-drops/schedule';
 import { isDropVariant } from '@/sites/wilderworld/marketplace/drop-products';
 import { assertTradeable } from './tradeable';
 
@@ -39,6 +39,16 @@ describe('assertTradeable', () => {
     holdEdition('EYWR_007', 'MAT-EYWR_007-cobalt');
     await expect(assertTradeable(CLOTHING, TOKEN)).rejects.toMatchObject(refusal(/sold out/));
     h.dropAvailability.mockResolvedValue({ total: 100, remaining: 0 });
+    await expect(assertTradeable(CLOTHING, TOKEN)).resolves.toBeUndefined();
+  });
+
+  it('opens the last scheduled drop 24 hours after release, with no drop after it', async () => {
+    const last = queuedDrops.reduce((a, b) => (a.releaseDate > b.releaseDate ? a : b));
+    const opensAt = dropGoLiveAt(last.releaseDate).getTime() + 24 * 60 * 60 * 1000;
+    holdEdition(last.assetId, last.variantId);
+    vi.setSystemTime(opensAt - 1000);
+    await expect(assertTradeable(CLOTHING, TOKEN)).rejects.toMatchObject(refusal(/24 hours/));
+    vi.setSystemTime(opensAt);
     await expect(assertTradeable(CLOTHING, TOKEN)).resolves.toBeUndefined();
   });
 

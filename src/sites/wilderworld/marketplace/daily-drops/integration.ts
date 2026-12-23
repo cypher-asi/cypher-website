@@ -1,5 +1,5 @@
 import type { MarketProduct } from '../catalog';
-import { computeDropState, dropNow, queuedDrops, type QueuedDrop } from './schedule';
+import { computeDropState, dropGoLiveAt, dropNow, queuedDrops, type QueuedDrop } from './schedule';
 import { dropMediaBase, dropPriceCents } from './drop-media';
 
 /**
@@ -106,6 +106,15 @@ export function automatedDropPriceCents(productId: string): number | undefined {
 /** Whether a productId belongs to an automated drop (live, retired or upcoming). */
 export function isAutomatedDrop(productId: string): boolean {
   return automatedQueue.some((entry) => entry.assetId === productId);
+}
+
+/** How long a drop is ours alone to sell before players may trade it. */
+const EXCLUSIVE_SALE_MS = 24 * 60 * 60 * 1000;
+
+/** Whether a queued drop went live at least 24 hours ago, with or without a drop after it. */
+export function dropExclusiveSaleOver(variantId: string, now: Date = dropNow()): boolean {
+  const drop = queuedDrops.find((entry) => entry.variantId === variantId);
+  return drop !== undefined && now.getTime() >= dropGoLiveAt(drop.releaseDate).getTime() + EXCLUSIVE_SALE_MS;
 }
 
 /** Whether a variantId belongs to an automated drop (live, retired or upcoming). */

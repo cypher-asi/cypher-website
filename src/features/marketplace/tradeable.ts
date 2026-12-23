@@ -2,14 +2,14 @@
  * Which items may be listed or bought. Enforced on the server because the list and buy
  * routes take a contract and token from the client: hiding the panel is not enough.
  *
- * For now only daily drops trade, and only once they are sold out or retired, so resale
- * never competes with our own sale. Cancelling is never restricted.
+ * For now only daily drops trade, and only once every copy is sold or 24 hours after
+ * release, whichever comes first, so resale does not compete with our own sale. Cancelling is never restricted.
  */
 import 'server-only';
 import { getContract, readContract } from 'thirdweb';
 import { dropAvailability } from '@/features/store/drops';
 import { findEdition } from '@/features/store/editions';
-import { isDropVariant, isRetiredDrop } from '@/sites/wilderworld/marketplace/drop-products';
+import { isDropTradingOpen, isDropVariant } from '@/sites/wilderworld/marketplace/drop-products';
 import { STORE_CATALOGUE_TRADING_ENABLED } from '@/sites/wilderworld/marketplace/launch-flags';
 import { getReadContext } from './custody';
 import { MarketplaceError } from './http';
@@ -36,10 +36,10 @@ export async function assertTradeable(nftContract: string, tokenId: bigint): Pro
     if (STORE_CATALOGUE_TRADING_ENABLED) return;
     throw refuse();
   }
-  if (isRetiredDrop(edition.colorway)) return;
-  // Still the live drop: open only if every copy has been minted.
+  if (isDropTradingOpen(edition.colorway)) return;
+  // Within its first 24 hours: open only if every copy has been minted.
   const { remaining } = await dropAvailability(edition.sourceId, edition.colorway);
   if (remaining > 0) {
-    throw new MarketplaceError(403, 'Trading for this drop opens once it has sold out.');
+    throw new MarketplaceError(403, 'Trading for this drop opens once it has sold out, or 24 hours after release.');
   }
 }

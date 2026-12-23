@@ -7,6 +7,7 @@ import {
   automatedDropEditionQuantity,
   automatedDropPriceCents,
   automatedRetiredVariantIds,
+  dropExclusiveSaleOver,
   isAutomatedDropVariant,
 } from './daily-drops/integration';
 
@@ -70,6 +71,15 @@ export function isRetiredDrop(variantId: string): boolean {
   // The static set covers 001-004; the automated set retires the previous drop
   // (including the last static drop, FACET) the moment a new one goes live.
   return RETIRED_DROP_VARIANTS.has(variantId) || automatedRetiredVariantIds().has(variantId);
+}
+
+/**
+ * True when players may trade a drop that has not sold every copy: 24 hours after its
+ * go-live, or once it is retired. A drop that sells every copy opens at once; callers
+ * check that against live supply.
+ */
+export function isDropTradingOpen(variantId: string): boolean {
+  return isRetiredDrop(variantId) || dropExclusiveSaleOver(variantId);
 }
 
 export const dropProducts: MarketProduct[] = [

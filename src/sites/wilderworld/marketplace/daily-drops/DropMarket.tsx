@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { ProductMarketPanel } from '../DeferredProductSections';
-import { isRetiredDrop } from '../drop-products';
+import { isDropTradingOpen } from '../drop-products';
 import { STORE_TRADING_ENABLED } from '../launch-flags';
 import { liveMarketAdapter } from '../listings-adapter';
 import type { TokenMarketIdentity } from '../market-data';
@@ -30,17 +30,17 @@ export type DropMarketProps = {
 };
 
 /**
- * Player trading on a daily drop's page. It opens only once the drop is sold out or
- * retired, so resale never competes with our own sale. The server enforces the same rule.
+ * Player trading on a daily drop's page. It opens once every copy is sold, or 24
+ * hours after release, so resale does not compete with our own sale. The server enforces the same rule.
  */
 export default function DropMarket({ productId, variantId, variantName, soldOut, identity }: DropMarketProps) {
-  // Retirement follows the clock, so it is read after mount: some drop pages are built
+  // The 24 hours follow the clock, so it is read after mount: some drop pages are built
   // statically, and the first client render must match them. The tick covers open tabs.
   const revealTick = useRevealTick();
-  const [retired, setRetired] = useState(false);
-  useEffect(() => setRetired(isRetiredDrop(variantId)), [variantId, revealTick]);
+  const [timeOpen, setTimeOpen] = useState(false);
+  useEffect(() => setTimeOpen(isDropTradingOpen(variantId)), [variantId, revealTick]);
 
-  const openIdentity = STORE_TRADING_ENABLED && (soldOut || retired) ? identity ?? staticDropIdentity(variantId) : undefined;
+  const openIdentity = STORE_TRADING_ENABLED && (soldOut || timeOpen) ? identity ?? staticDropIdentity(variantId) : undefined;
   const { context, listableTokenId, refresh } = useTradingContext(openIdentity);
   if (!openIdentity) return null;
   return <ProductMarketPanel productId={productId} variantId={variantId} variantName={variantName} identity={openIdentity} adapter={liveMarketAdapter} tradingContext={context} listableTokenId={listableTokenId} onContextStale={refresh}/>;

@@ -22,7 +22,7 @@ export const STORE_TRADING_ENABLED = false;
 
 /**
  * Trading for the regular clothing catalogue. While false, only daily drops trade, and
- * only once they are sold out or retired. Read by the product pages and by the server
+ * only once sold out or 24 hours after release. Read by the product pages and by the server
  * check on list and buy (`tradeable.ts`), so the two always agree.
  */
 export const STORE_CATALOGUE_TRADING_ENABLED: boolean = false;
