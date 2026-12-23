@@ -12,11 +12,16 @@ async function errorMessage(res: Response, fallback: string): Promise<string> {
   }
 }
 
-async function execute(path: string, listingId: string, fallback: string): Promise<string> {
+async function execute(
+  path: string,
+  listingId: string,
+  marketplace: string | undefined,
+  fallback: string,
+): Promise<string> {
   const res = await fetch(path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ listingId }),
+    body: JSON.stringify({ listingId, marketplace }),
   });
   if (!res.ok) throw new Error(await errorMessage(res, fallback));
   const data = (await res.json()) as { transactionHash?: string };
@@ -24,14 +29,17 @@ async function execute(path: string, listingId: string, fallback: string): Promi
   return data.transactionHash;
 }
 
-/** Buy a listing outright. Returns the settled tx hash. */
-export function buyListing(listingId: string): Promise<string> {
-  return execute('/api/marketplace/buy', listingId, 'The purchase could not be completed');
+/**
+ * Buy a listing outright. Returns the settled tx hash. `marketplace` is the contract the
+ * listing lives on; without it the server assumes the current marketplace.
+ */
+export function buyListing(listingId: string, marketplace?: string): Promise<string> {
+  return execute('/api/marketplace/buy', listingId, marketplace, 'The purchase could not be completed');
 }
 
 /** Cancel your own listing. Returns the settled tx hash. */
-export function cancelListing(listingId: string): Promise<string> {
-  return execute('/api/marketplace/cancel', listingId, 'The listing could not be cancelled');
+export function cancelListing(listingId: string, marketplace?: string): Promise<string> {
+  return execute('/api/marketplace/cancel', listingId, marketplace, 'The listing could not be cancelled');
 }
 
 /**

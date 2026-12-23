@@ -6,6 +6,7 @@
    browser. Callers should treat missing config as an empty result rather
    than an error, mirroring the graceful fallback in `opensea.ts`.
    --------------------------------------------------------------------------- */
+import { parseListingId } from '@/features/marketplace/listing-id';
 import type { MarketNft } from './opensea';
 
 export const INDEXER_REVALIDATE = 300;
@@ -279,6 +280,7 @@ export function normalizeMarketplaceListing(
       .filter((a) => Boolean(a.trait_type))
       .map((a) => ({ type: a.trait_type, value: String(a.value) })),
     listingId: listing.listingId,
+    marketplace: parseListingId(listing.id)?.marketplace,
     priceWild: { raw: listing.priceRaw, formatted: listing.priceFormatted },
     sellerAddress: listing.sellerAddress.toLowerCase(),
     status: listing.status,

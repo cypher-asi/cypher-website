@@ -129,6 +129,8 @@ export type MarketNft = {
   // --- Z-Chain marketplace listing fields (present only for an active listing) ---
   /** NFTMarketplace listingId — for buy/cancel — when this token is listed. */
   listingId?: string;
+  /** The marketplace contract `listingId` belongs to. */
+  marketplace?: string;
   /** WILD price of the active listing: raw uint256 string + human-readable. */
   priceWild?: { raw: string; formatted: string | null };
   /** Seller (lowercased) of the active listing — used to show Cancel vs Buy. */

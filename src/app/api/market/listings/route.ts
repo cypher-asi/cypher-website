@@ -7,6 +7,7 @@ import {
   type MarketplaceListing,
   type MarketplaceListingsResponse,
 } from '@/lib/indexer';
+import { LEGACY_MARKETPLACE_ADDRESS } from '@/features/marketplace/listing-id';
 import { listingsOnMarketplace } from '@/sites/wilderworld/marketplace/live-market';
 
 export const revalidate = 0;
@@ -24,9 +25,9 @@ const enc = encodeURIComponent;
  * client map + validate them into a MarketSnapshot, so the snapshot's on-chain
  * identity stays authored by the panel (and matches what it validates against).
  *
- * Only listings on the marketplace this deployment trades on (`NFT_MARKETPLACE_ADDRESS`)
- * are returned: the indexer also serves the other marketplace version, whose listings
- * the trade rail cannot settle.
+ * Returns listings on the current marketplace (`NFT_MARKETPLACE_ADDRESS`) and on the
+ * previous one, whose sellers still need to see and cancel theirs. The panel tells them
+ * apart by the listing id. Listings on any other contract are left out.
  *
  * `configured:false` means trading is not wired on this deployment yet (no indexer
  * or marketplace config) → the panel stays unconfigured rather than showing an empty "live" book.
@@ -54,7 +55,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     return NextResponse.json({ items: [], configured: true, error: true }, { status: 502 });
   }
   return NextResponse.json({
-    items: listingsOnMarketplace(res.items, marketplace),
+    items: listingsOnMarketplace(res.items, marketplace, LEGACY_MARKETPLACE_ADDRESS),
     configured: true,
     error: false,
   });

@@ -24,13 +24,20 @@ describe('GET /api/market/listings', () => {
   beforeEach(() => {
     vi.stubEnv('NFT_MARKETPLACE_ADDRESS', V2);
     indexerFetch.mockResolvedValue({
-      items: [{ id: `9369-${V1}-12` }, { id: `9369-${V2.toLowerCase()}-12` }],
+      items: [
+        { id: `9369-${V1}-12` },
+        { id: `9369-${V2.toLowerCase()}-12` },
+        { id: `9369-0x${'99'.repeat(20)}-12` },
+      ],
     });
   });
   afterEach(() => vi.unstubAllEnvs());
 
-  it('returns only listings the trade rail can settle', async () => {
-    expect((await read()).items).toEqual([{ id: `9369-${V2.toLowerCase()}-12` }]);
+  it('returns both of our marketplaces and nothing else', async () => {
+    expect((await read()).items).toEqual([
+      { id: `9369-${V1}-12` },
+      { id: `9369-${V2.toLowerCase()}-12` },
+    ]);
   });
 
   it('is unconfigured when no marketplace is set', async () => {

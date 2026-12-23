@@ -131,3 +131,20 @@ describe('executeList', () => {
     expect(result).toEqual({ transactionHash: '0xTX', listingId: null });
   });
 });
+
+describe('listings on the previous marketplace', () => {
+  const V1 = '0x0BC542bd66170575a0970E0A27d10946e3F9F41c';
+
+  it('cancels on the contract the listing lives on', async () => {
+    await executeCancel(IDENTITY, BigInt(12), V1.toLowerCase());
+    expect(h.getContract.mock.calls.map(([args]) => args.address)).toEqual([V1.toLowerCase()]);
+    expect(h.sendCustodialCalls).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses to buy there, and to cancel on an unknown contract', async () => {
+    expect((await thrown(() => executeBuy(IDENTITY, BigInt(12), V1))).statusCode).toBe(409);
+    const unknown = `0x${'99'.repeat(20)}`;
+    expect((await thrown(() => executeCancel(IDENTITY, BigInt(12), unknown))).statusCode).toBe(400);
+    expect(h.sendCustodialCalls).not.toHaveBeenCalled();
+  });
+});

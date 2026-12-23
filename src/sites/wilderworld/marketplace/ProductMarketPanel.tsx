@@ -12,6 +12,7 @@ import {
 import { WILD_CURRENCY } from './live-market';
 import styles from './ProductMarketPanel.module.css';
 import { buyListing, cancelListing, listItem } from '@/features/marketplace/client';
+import { isLegacyListing, parseListingId } from '@/features/marketplace/listing-id';
 
 export type ProductMarketPanelProps = {
   productId:string;
@@ -35,8 +36,8 @@ const BOOK_REFRESH_MS = 30_000;
 const unknownContext:TradingContext = {ownership:'unknown',usage:'unknown'};
 const dateLabel = (iso:string) => new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
 const shortAddress = (address:string) => `${address.slice(0,6)}…${address.slice(-4)}`;
-/** The on-chain listingId is the last segment of the indexer id `{chainId}-{marketplace}-{listingId}`. */
-const onChainListingId = (orderId?:string) => orderId?.split('-').pop() ?? null;
+/** Listings on the previous marketplace can only be cancelled, so they never set the price or get bought. */
+const buyableMarket = (snapshot:MarketSnapshot):MarketSnapshot => ({...snapshot,orders:snapshot.orders.filter(order=>!isLegacyListing(order.id))});
 
 function ListingReview({price}:{price:AtomicMoney}) {
   const quote=marketplaceFeeBreakdown(BigInt(price.amount));
@@ -60,14 +61,17 @@ function TradeControls({target,snapshot,context,variantName,previewPriceCents,no
   const [settled,setSettled] = useState<string|null>(null);
   const [submitError,setSubmitError] = useState('');
   const inputId = useId();
-  const stats = marketStats(snapshot,now);
+  const buyable = buyableMarket(snapshot);
+  const stats = marketStats(buyable,now);
   const identity = target.identity;
-  const gate = actionEligibility(side,snapshot,context,now);
+  const gate = actionEligibility(side,buyable,context,now);
   // Buying accepts the lowest ask.
-  const buyListingId = onChainListingId(stats.asks[0]?.id);
-  // The viewer's own live ask for this edition (matched by wallet), so they can cancel it.
+  const lowest = stats.asks[0];
+  const buyTarget = lowest?parseListingId(lowest.id):null;
+  // The viewer's own live asks for this edition (matched by wallet), on either marketplace,
+  // so they can cancel each one.
   const wallet = context.wallet?.toLowerCase();
-  const myListingId = wallet ? onChainListingId(stats.asks.find(ask=>ask.maker.toLowerCase()===wallet)?.id) : null;
+  const myAsks = wallet ? marketStats(snapshot,now).asks.filter(ask=>ask.maker.toLowerCase()===wallet) : [];
   const justListed = Boolean(identity&&listableTokenId&&recentListings.some(item=>item.tokenKey===tokenKey(identity.contract,listableTokenId)));
   const canList = gate.canPrepare&&Boolean(identity&&listableTokenId)&&!justListed;
   const allListed = side==='list'&&gate.canPrepare&&!canList;
@@ -81,8 +85,8 @@ function TradeControls({target,snapshot,context,variantName,previewPriceCents,no
     finally { setSubmitting(false); }
   }
   function handleBuy() {
-    if (!buyListingId) return;
-    void runTrade(()=>buyListing(buyListingId),'Purchase settled.','The purchase could not be completed.');
+    if (!buyTarget) return;
+    void runTrade(()=>buyListing(buyTarget.listingId,buyTarget.marketplace),'Purchase settled.','The purchase could not be completed.');
   }
   function handleList() {
     if (!identity || !listableTokenId || !price) return;
@@ -91,9 +95,13 @@ function TradeControls({target,snapshot,context,variantName,previewPriceCents,no
       onListed({tokenKey:tokenKey(identity.contract,listableTokenId),listingId});
     },'Listing created.','The listing could not be created.');
   }
-  function handleCancel() {
-    if (!myListingId) return;
-    void runTrade(async()=>{await cancelListing(myListingId);onCancelled(myListingId);},'Listing cancelled.','The listing could not be cancelled.');
+  function handleCancel(orderId:string) {
+    const listing=parseListingId(orderId);
+    if (!listing) return;
+    void runTrade(async()=>{
+      await cancelListing(listing.listingId,listing.marketplace);
+      if (!isLegacyListing(orderId)) onCancelled(listing.listingId);
+    },'Listing cancelled.','The listing could not be cancelled.');
   }
   function reviewListing(event:React.FormEvent) {
     event.preventDefault();
@@ -113,7 +121,7 @@ function TradeControls({target,snapshot,context,variantName,previewPriceCents,no
       <div className={styles.tradePrice}>{formatMoney(stats.lowestAsk)}</div>
       <p className={styles.selectedFinish}>{variantName}</p>
       {side==='buy'
-        ?<button type="button" className={styles.tradeAction} disabled={submitting||!gate.canPrepare||!buyListingId} onClick={handleBuy}>{submitting?'Confirming…':'Buy now'}<ArrowUpRight size={16}/></button>
+        ?<button type="button" className={styles.tradeAction} disabled={submitting||!gate.canPrepare||!buyTarget} onClick={handleBuy}>{submitting?'Confirming…':'Buy now'}<ArrowUpRight size={16}/></button>
         :<form className={styles.draftForm} onSubmit={reviewListing}>
           <label htmlFor={inputId}>Your asking price <span>WILD</span></label>
           <input id={inputId} inputMode="decimal" autoComplete="off" placeholder="Enter amount" value={amount} disabled={submitting} onChange={event=>{setAmount(event.target.value);setPrice(null);setError('');}} aria-invalid={Boolean(error)}/>
@@ -124,7 +132,7 @@ function TradeControls({target,snapshot,context,variantName,previewPriceCents,no
         </form>}
       {settled&&<p className={styles.actionNote} role="status">{settled}</p>}
       {submitError&&<p className={styles.formError} role="alert">{submitError}</p>}
-      {myListingId&&<button type="button" className={styles.draftAction} disabled={submitting} onClick={handleCancel}>{submitting?'Confirming…':'Cancel your listing'}<ArrowUpRight size={16}/></button>}
+      {myAsks.map(ask=><button key={ask.id} type="button" className={styles.draftAction} disabled={submitting} onClick={()=>handleCancel(ask.id)}>{submitting?'Confirming…':`Cancel your listing · ${formatMoney(ask.price)}${isLegacyListing(ask.id)?' · Previous marketplace':''}`}<ArrowUpRight size={16}/></button>)}
       <p className={styles.actionNote}>1% seller marketplace fee · No buyer marketplace fee.</p>
       {reasons.length>0&&<details className={styles.requirements}><summary>Before you can trade</summary><ul>{reasons.map(reason=><li key={reason}>{reason}</li>)}</ul></details>}
       {typeof previewPriceCents==='number'&&Number.isSafeInteger(previewPriceCents)&&previewPriceCents>=0&&<p className={styles.referencePrice}>Store price <strong>{formatMoney({amount:String(previewPriceCents),currency:USD})}</strong><span>Separate from resale asks.</span></p>}
@@ -192,7 +200,7 @@ export default function ProductMarketPanel({productId,variantId,variantName,prev
     <div className={styles.body}>
       <div className={styles.activity}>
         <div className={styles.bookHeader}><span>Asks</span><span>Price</span></div>
-        {asks.length?asks.slice(0,5).map(order=><div key={order.id} className={styles.bookRow}><span title={order.maker}>{shortAddress(order.maker)}</span><strong>{formatMoney(order.price)}</strong></div>):<p className={styles.bookEmpty}>{current.status==='live'?'No current asks':'Awaiting live market data'}</p>}
+        {asks.length?asks.slice(0,5).map(order=><div key={order.id} className={styles.bookRow}><span title={order.maker}>{shortAddress(order.maker)}{isLegacyListing(order.id)&&<small>Previous marketplace · not for sale here</small>}</span><strong>{formatMoney(order.price)}</strong></div>):<p className={styles.bookEmpty}>{current.status==='live'?'No current asks':'Awaiting live market data'}</p>}
       </div>
       <TradeControls key={key} target={target} snapshot={current} context={tradingContext} variantName={variantName} previewPriceCents={previewPriceCents} now={now} listableTokenId={listableTokenId} recentListings={recentListings} onListed={item=>setRecentListings(items=>[...items,item])} onCancelled={id=>setRecentListings(items=>items.filter(item=>item.listingId!==null&&item.listingId!==id))} onTraded={()=>setTradeTick(value=>value+1)}/>
     </div>

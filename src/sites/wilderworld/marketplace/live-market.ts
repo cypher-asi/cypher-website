@@ -15,6 +15,7 @@ import type {
 } from './market-data';
 import { marketTargetKey } from './market-data';
 import type { MarketplaceListing } from '@/lib/indexer';
+import { parseListingId, sameAddress } from '@/features/marketplace/listing-id';
 
 /** WILD on Z-Chain mainnet (18 decimals): the settlement currency for every store listing. */
 export const WILD_CURRENCY: MarketCurrency = {
@@ -33,20 +34,17 @@ const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
 const NO_EXPIRY_MS = 100 * 365 * 24 * 60 * 60 * 1000; // ~100 years
 
 /**
- * Keep only the listings that live on one marketplace contract.
- *
- * The indexer serves v1 and v2 listings together, and each contract numbers its own
- * listings from zero. The trade rail settles on a single contract and is given only
- * the listing number, so a listing from the other contract would buy or cancel an
- * unrelated listing that happens to share its number.
+ * Keep only the listings that live on the given marketplace contracts. The indexer
+ * serves every marketplace version together.
  */
 export function listingsOnMarketplace(
   listings: readonly MarketplaceListing[],
-  marketplace: string,
+  ...marketplaces: string[]
 ): MarketplaceListing[] {
-  const wanted = marketplace.toLowerCase();
-  // Indexer id: `{chainId}-{marketplace}-{listingId}`.
-  return listings.filter((l) => l.id.split('-')[1]?.toLowerCase() === wanted);
+  return listings.filter((l) => {
+    const listedOn = parseListingId(l.id)?.marketplace;
+    return marketplaces.some((marketplace) => sameAddress(marketplace, listedOn));
+  });
 }
 
 function isPositiveUint(raw: string): boolean {

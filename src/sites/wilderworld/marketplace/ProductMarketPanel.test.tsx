@@ -11,12 +11,13 @@ const MARKET='0x0a11948377b4e386d18b6d092b7e5eca7b2b0e85';
 const viewer='0x'+'11'.repeat(20), seller='0x'+'22'.repeat(20);
 const identity={chainId:9369,contract:'0x'+'33'.repeat(20),editionGroup:'0x'+'ab'.repeat(32)};
 const wild=(whole:number)=>(BigInt(whole)*BigInt(10)**BigInt(18)).toString();
-type Ask={listingId:number;maker?:string;price:number};
+const LEGACY='0x0bc542bd66170575a0970e0a27d10946e3f9f41c';
+type Ask={listingId:number;maker?:string;price:number;market?:string};
 function liveAdapter(asks:Ask[]):MarketReadAdapter {
   return {id:'test',read:vi.fn(async target=>{
     const at=new Date().toISOString(), before=new Date(Date.now()-60_000).toISOString(), later=new Date(Date.now()+86_400_000).toISOString();
     return {target,status:'live' as const,provider:'test',asOf:at,currency:WILD_CURRENCY,historyWindow:null,message:'',trades:[],
-      orders:asks.map(ask=>({id:`9369-${MARKET}-${ask.listingId}`,targetKey:marketTargetKey(target),side:'ask' as const,price:{amount:wild(ask.price),currency:WILD_CURRENCY},maker:ask.maker??seller,createdAt:before,checkedAt:at,expiresAt:later,status:'active' as const,provider:'test'}))};
+      orders:asks.map(ask=>({id:`9369-${ask.market??MARKET}-${ask.listingId}`,targetKey:marketTargetKey(target),side:'ask' as const,price:{amount:wild(ask.price),currency:WILD_CURRENCY},maker:ask.maker??seller,createdAt:before,checkedAt:at,expiresAt:later,status:'active' as const,provider:'test'}))};
   })};
 }
 const buyer:TradingContext={wallet:viewer,ownership:'not_owned',usage:'unlocked'};
@@ -45,7 +46,7 @@ describe('product market panel',()=>{
     expect(controls.getByText('20 WILD')).toBeTruthy();
     fireEvent.click(screen.getByRole('button',{name:'Buy now'}));
     await waitFor(()=>expect(screen.getByText('Purchase settled.')).toBeTruthy());
-    expect(buyListing).toHaveBeenCalledExactlyOnceWith('12');
+    expect(buyListing).toHaveBeenCalledExactlyOnceWith('12',MARKET);
   });
 
   it('does not offer a purchase to a signed-out viewer or of the viewer\'s own listing',async()=>{
@@ -115,12 +116,33 @@ describe('product market panel',()=>{
 
   it('cancels only the viewer\'s own listing',async()=>{
     await show(liveAdapter([{listingId:7,price:30},{listingId:12,price:40,maker:viewer}]),owner,'935');
-    fireEvent.click(screen.getByRole('button',{name:'Cancel your listing'}));
+    fireEvent.click(screen.getByRole('button',{name:/Cancel your listing/}));
     await waitFor(()=>expect(screen.getByText('Listing cancelled.')).toBeTruthy());
-    expect(cancelListing).toHaveBeenCalledExactlyOnceWith('12');
+    expect(cancelListing).toHaveBeenCalledExactlyOnceWith('12',MARKET);
     cleanup();
     await show(liveAdapter([{listingId:7,price:30}]),buyer);
-    expect(screen.queryByRole('button',{name:'Cancel your listing'})).toBeNull();
+    expect(screen.queryByRole('button',{name:/Cancel your listing/})).toBeNull();
+  });
+
+  it('never buys a previous-marketplace listing, even at a lower price',async()=>{
+    await show(liveAdapter([{listingId:12,price:5,market:LEGACY},{listingId:12,price:40}]),buyer);
+    expect(screen.getByText('5 WILD')).toBeTruthy();
+    expect(screen.getByText(/not for sale here/)).toBeTruthy();
+    expect(within(screen.getByRole('complementary')).getByText('40 WILD')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:'Buy now'}));
+    await waitFor(()=>expect(buyListing).toHaveBeenCalledExactlyOnceWith('12',MARKET));
+    cleanup();
+    await show(liveAdapter([{listingId:12,price:5,market:LEGACY}]),buyer);
+    expect(screen.getByRole('button',{name:'Buy now'})).toBeDisabled();
+  });
+
+  it('cancels each own listing on the marketplace it lives on',async()=>{
+    await show(liveAdapter([{listingId:12,price:5,market:LEGACY,maker:viewer},{listingId:12,price:40,maker:viewer}]),buyer);
+    fireEvent.click(screen.getByRole('button',{name:/5 WILD · Previous marketplace/}));
+    await waitFor(()=>expect(screen.getByText('Listing cancelled.')).toBeTruthy());
+    expect(cancelListing).toHaveBeenCalledExactlyOnceWith('12',LEGACY);
+    fireEvent.click(screen.getByRole('button',{name:'Cancel your listing · 40 WILD'}));
+    await waitFor(()=>expect(cancelListing).toHaveBeenLastCalledWith('12',MARKET));
   });
 
   it('shows why a trade failed',async()=>{

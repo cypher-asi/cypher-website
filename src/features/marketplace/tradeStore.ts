@@ -73,9 +73,9 @@ export const useTradeStore = create<TradeState>((set, get) => ({
         });
         txHash = res.transactionHash;
       } else if (action === 'buy') {
-        txHash = await buyListing(nft.listingId!);
+        txHash = await buyListing(nft.listingId!, nft.marketplace);
       } else {
-        txHash = await cancelListing(nft.listingId!);
+        txHash = await cancelListing(nft.listingId!, nft.marketplace);
       }
       set({ phase: 'success', txHash });
     } catch (error) {
