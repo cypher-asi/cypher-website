@@ -25,6 +25,8 @@ export type ProductMarketPanelProps = {
   /** The viewer's own token for this edition that is free to list, from the trading-context route. */
   listableTokenId?:string|null;
 };
+/** Re-read a live book well inside MAX_QUOTE_AGE_MS, after which its asks are dropped as stale. */
+const BOOK_REFRESH_MS = 30_000;
 const unknownContext:TradingContext = {ownership:'unknown',usage:'unknown'};
 const dateLabel = (iso:string) => new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
 const shortAddress = (address:string) => `${address.slice(0,6)}…${address.slice(-4)}`;
@@ -146,6 +148,16 @@ export default function ProductMarketPanel({productId,variantId,variantName,prev
     const timers=[5000,12000,25000].map(ms=>setTimeout(()=>setRefreshNonce(value=>value+1),ms));
     return()=>timers.forEach(clearTimeout);
   },[tradeTick]);
+  // Keep a live book current while the page is open. A hidden tab is not polled, and
+  // catches up as soon as it is shown again.
+  const live = snapshot.status==='live';
+  useEffect(()=>{
+    if(!live)return;
+    const refresh=()=>{if(!document.hidden)setRefreshNonce(value=>value+1);};
+    const timer=setInterval(refresh,BOOK_REFRESH_MS);
+    document.addEventListener('visibilitychange',refresh);
+    return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',refresh);};
+  },[live]);
   useEffect(()=>{
     if(snapshot.status!=='live')return;
     let timer:ReturnType<typeof setTimeout>;

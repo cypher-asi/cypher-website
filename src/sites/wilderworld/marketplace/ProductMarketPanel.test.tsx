@@ -105,6 +105,14 @@ describe('product market panel',()=>{
     await waitFor(()=>expect(screen.getByRole('alert').textContent).toMatch(/enough WILD/));
   });
 
+  it('keeps a live ask available while the page stays open',async()=>{
+    vi.useFakeTimers();
+    await show(liveAdapter([{listingId:7,price:30}]),buyer);
+    for(let step=0;step<10;step++) await act(async()=>{await vi.advanceTimersByTimeAsync(20_000);});
+    expect(screen.getAllByText('30 WILD').length).toBeGreaterThan(0);
+    expect(screen.getByRole('button',{name:'Buy now'})).toBeEnabled();
+  });
+
   it('removes a stale ask at its freshness deadline without user interaction',async()=>{
     vi.useFakeTimers();
     let reads=0;
