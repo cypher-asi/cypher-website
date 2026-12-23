@@ -67,7 +67,7 @@ function PriceChart({points,sample}:{points:ChartPoint[];sample:boolean}) {
   </div>;
 }
 
-function TradeControls({target,snapshot,context,variantName,previewPriceCents,now,demo,listableTokenId}:{target:MarketTarget;snapshot:MarketSnapshot;context:TradingContext;variantName:string;previewPriceCents?:number|null;now:number;demo?:DemoMarket;listableTokenId?:string|null}) {
+function TradeControls({target,snapshot,context,variantName,previewPriceCents,now,demo,listableTokenId,onTraded}:{target:MarketTarget;snapshot:MarketSnapshot;context:TradingContext;variantName:string;previewPriceCents?:number|null;now:number;demo?:DemoMarket;listableTokenId?:string|null;onTraded?:()=>void}) {
   const [side,setSide] = useState<'buy'|'sell'>('buy');
   const [draftOpen,setDraftOpen] = useState(false);
   const [amount,setAmount] = useState('');
@@ -89,7 +89,7 @@ function TradeControls({target,snapshot,context,variantName,previewPriceCents,no
   async function runTrade(action:()=>Promise<unknown>,success:string,fallback:string) {
     if (submitting) return;
     setSubmitting(true); setSubmitError(''); setSettled(null);
-    try { await action(); setSettled(success); }
+    try { await action(); setSettled(success); onTraded?.(); }
     catch (err) { setSubmitError(err instanceof Error ? err.message : fallback); }
     finally { setSubmitting(false); }
   }
@@ -167,16 +167,30 @@ export default function ProductMarketPanel({productId,variantId,variantName,prev
   const [range,setRange] = useState<MarketRange>('1M');
   const [detailTab,setDetailTab] = useState<'orders'|'trades'>('orders');
   const [now,setNow] = useState(()=>Date.now());
+  const [refreshNonce,setRefreshNonce] = useState(0);
+  const [tradeTick,setTradeTick] = useState(0);
   const [demoEpoch] = useState(()=>Date.now());
   // Fictional markets are stable at product/version scope; live target keys
   // continue to include the exact approved token identity above.
   const demo = useMemo(()=>createDemoMarket({productId,variantId},previewPriceCents,demoEpoch),[productId,variantId,previewPriceCents,demoEpoch]);
+  // Reset the view (clear stale data, chart range, detail tab) only when the target or
+  // adapter changes — not on a post-trade refresh, which keeps the user's current view.
+  useEffect(()=>{setSnapshot(emptyMarket(target));setRange('1M');setDetailTab('orders');},[adapter,key]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Load the market data; also re-runs after a trade (refreshNonce) to pull the new book.
   useEffect(()=>{
     const controller = new AbortController();
-    setLoading(true);setSnapshot(emptyMarket(target));setRange('1M');setDetailTab('orders');
+    setLoading(true);
     adapter.read(target,controller.signal).then(value=>{if(!controller.signal.aborted){setNow(Date.now());setSnapshot(validateSnapshot(value,target));}}).catch(()=>{if(!controller.signal.aborted)setSnapshot({...emptyMarket(target),status:'unavailable',message:'Market data is temporarily unavailable. Please try again later.'});}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});
     return()=>controller.abort();
-  },[adapter,key]); // eslint-disable-line react-hooks/exhaustive-deps
+  },[adapter,key,refreshNonce]); // eslint-disable-line react-hooks/exhaustive-deps
+  // After a trade, re-read the book a few times over ~25s. The order-book indexer only
+  // reflects the Listed/Sold/Cancelled event after finality (several blocks), so a single
+  // immediate refetch would miss it; this reconciles the panel without a page reload.
+  useEffect(()=>{
+    if(!tradeTick)return;
+    const timers=[5000,12000,25000].map(ms=>setTimeout(()=>setRefreshNonce(value=>value+1),ms));
+    return()=>timers.forEach(clearTimeout);
+  },[tradeTick]);
   useEffect(()=>{
     if(snapshot.status!=='live'||sample)return;
     let timer:ReturnType<typeof setTimeout>;
@@ -216,7 +230,7 @@ export default function ProductMarketPanel({productId,variantId,variantName,prev
           {sample?[{label:'Asks',rows:demo.asks},{label:'Bids',rows:demo.bids}].map(group=><div key={group.label}><div className={styles.bookHeader}><span>{group.label} · Demo</span><span>Price / Qty</span></div>{group.rows.map(order=><div key={order.id} className={styles.bookRow}><span>{order.label}</span><strong>{formatMoney(order.price)} <small>× {order.quantity}</small></strong></div>)}</div>):[{label:'Asks',rows:stats.asks},{label:'Bids',rows:stats.bids}].map(group=><div key={group.label}><div className={styles.bookHeader}><span>{group.label}</span><span>Price</span></div>{group.rows.length?group.rows.slice(0,5).map(order=><div key={order.id} className={styles.bookRow}><span title={order.maker}>{shortAddress(order.maker)}</span><strong>{formatMoney(order.price)}</strong></div>):<p className={styles.bookEmpty}>{current.status==='live'?`No current ${group.label.toLowerCase()}`:'Awaiting live market data'}</p>}</div>)}
         </div>:sample?<div className={styles.historyWrap}><table className={styles.history}><caption className={styles.tableCaption}>Illustrative sales · No blockchain transactions</caption><thead><tr><th>Date</th><th>Price</th><th>Qty</th><th>Record</th></tr></thead><tbody>{[...demo.sales].reverse().slice(0,10).map((sale,index)=><tr key={sale.id}><td>{dateLabel(sale.timestamp)} <span className={styles.time}>{new Date(sale.timestamp).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'UTC'})} UTC</span></td><td>{formatMoney(sale.price)}</td><td>{sale.quantity}</td><td>Demo sale {String(index+1).padStart(2,'0')}</td></tr>)}</tbody></table></div>:stats.trades.length?<div className={styles.historyWrap}><table className={styles.history}><thead><tr><th>Date</th><th>Price</th><th>Qty</th><th>Transaction</th></tr></thead><tbody>{stats.trades.slice(0,10).map(trade=><tr key={`${trade.chainId}:${trade.txHash}:${trade.logIndex}`}><td>{dateLabel(trade.timestamp)}</td><td>{formatMoney(trade.price)}</td><td>{trade.quantity}</td><td><span title={`${trade.txHash} · ${trade.provider}`}>{shortAddress(trade.txHash)}</span></td></tr>)}</tbody></table></div>:<div className={styles.historyEmpty}><strong>No verified trade history yet.</strong><p>Completed sales will show their date, price and transaction here.</p></div>}
       </div>
-      <TradeControls key={`${key}:${sample}`} target={target} snapshot={display} context={tradingContext} variantName={variantName} previewPriceCents={previewPriceCents} now={now} demo={sample?demo:undefined} listableTokenId={listableTokenId}/>
+      <TradeControls key={`${key}:${sample}`} target={target} snapshot={display} context={tradingContext} variantName={variantName} previewPriceCents={previewPriceCents} now={now} demo={sample?demo:undefined} listableTokenId={listableTokenId} onTraded={()=>setTradeTick(value=>value+1)}/>
     </div>}
     </div>
   </section>;
