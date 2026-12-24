@@ -110,6 +110,7 @@ export function listingsToSnapshot(
       checkedAt: asOf,
       status: 'active',
       provider: 'indexer',
+      ...(l.unfillable ? { unfillable: true } : {}),
     });
     seen.add(l.id);
   }

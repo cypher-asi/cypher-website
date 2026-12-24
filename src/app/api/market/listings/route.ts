@@ -7,6 +7,7 @@ import {
   type MarketplaceListing,
   type MarketplaceListingsResponse,
 } from '@/lib/indexer';
+import { markUnfillable } from '@/features/marketplace/fillable';
 import { LEGACY_MARKETPLACE_ADDRESS } from '@/features/marketplace/listing-id';
 import { listingsOnMarketplace } from '@/sites/wilderworld/marketplace/live-market';
 
@@ -27,7 +28,8 @@ const enc = encodeURIComponent;
  *
  * Returns listings on the current marketplace (`NFT_MARKETPLACE_ADDRESS`) and on the
  * previous one, whose sellers still need to see and cancel theirs. The panel tells them
- * apart by the listing id. Listings on any other contract are left out.
+ * apart by the listing id. Listings on any other contract are left out. A listing that can
+ * no longer be bought is marked `unfillable`, so Buy skips it.
  *
  * `configured:false` means trading is not wired on this deployment yet (no indexer
  * or marketplace config) → the panel stays unconfigured rather than showing an empty "live" book.
@@ -54,8 +56,9 @@ export async function GET(request: Request): Promise<NextResponse> {
   if (!res) {
     return NextResponse.json({ items: [], configured: true, error: true }, { status: 502 });
   }
+  const listings = listingsOnMarketplace(res.items, marketplace, LEGACY_MARKETPLACE_ADDRESS);
   return NextResponse.json({
-    items: listingsOnMarketplace(res.items, marketplace, LEGACY_MARKETPLACE_ADDRESS),
+    items: await markUnfillable(listings, marketplace),
     configured: true,
     error: false,
   });

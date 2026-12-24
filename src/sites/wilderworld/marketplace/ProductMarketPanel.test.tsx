@@ -12,12 +12,12 @@ const viewer='0x'+'11'.repeat(20), seller='0x'+'22'.repeat(20);
 const identity={chainId:9369,contract:'0x'+'33'.repeat(20),editionGroup:'0x'+'ab'.repeat(32)};
 const wild=(whole:number)=>(BigInt(whole)*BigInt(10)**BigInt(18)).toString();
 const LEGACY='0x0bc542bd66170575a0970e0a27d10946e3f9f41c';
-type Ask={listingId:number;maker?:string;price:number;market?:string};
+type Ask={listingId:number;maker?:string;price:number;market?:string;unfillable?:boolean};
 function liveAdapter(asks:Ask[]):MarketReadAdapter {
   return {id:'test',read:vi.fn(async target=>{
     const at=new Date().toISOString(), before=new Date(Date.now()-60_000).toISOString(), later=new Date(Date.now()+86_400_000).toISOString();
     return {target,status:'live' as const,provider:'test',asOf:at,currency:WILD_CURRENCY,historyWindow:null,message:'',trades:[],
-      orders:asks.map(ask=>({id:`9369-${ask.market??MARKET}-${ask.listingId}`,targetKey:marketTargetKey(target),side:'ask' as const,price:{amount:wild(ask.price),currency:WILD_CURRENCY},maker:ask.maker??seller,createdAt:before,checkedAt:at,expiresAt:later,status:'active' as const,provider:'test'}))};
+      orders:asks.map(ask=>({id:`9369-${ask.market??MARKET}-${ask.listingId}`,targetKey:marketTargetKey(target),side:'ask' as const,price:{amount:wild(ask.price),currency:WILD_CURRENCY},maker:ask.maker??seller,createdAt:before,checkedAt:at,expiresAt:later,status:'active' as const,provider:'test',unfillable:ask.unfillable}))};
   })};
 }
 const buyer:TradingContext={wallet:viewer,ownership:'not_owned',usage:'unlocked'};
@@ -134,6 +134,19 @@ describe('product market panel',()=>{
     cleanup();
     await show(liveAdapter([{listingId:12,price:5,market:LEGACY}]),buyer);
     expect(screen.getByRole('button',{name:'Buy now'})).toBeDisabled();
+  });
+
+  it('skips a cheaper listing that can no longer be bought, but its seller can cancel it',async()=>{
+    const asks=[{listingId:1,price:5,unfillable:true},{listingId:2,price:40}];
+    await show(liveAdapter(asks),buyer);
+    expect(screen.getByText('Not available right now')).toBeTruthy();
+    expect(within(screen.getByRole('complementary')).getByText('40 WILD')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:'Buy now'}));
+    await waitFor(()=>expect(buyListing).toHaveBeenCalledExactlyOnceWith('2',MARKET));
+    cleanup();
+    await show(liveAdapter([{...asks[0],maker:viewer}]),buyer);
+    expect(screen.getByRole('button',{name:'Buy now'})).toBeDisabled();
+    expect(screen.getByRole('button',{name:'Cancel your listing · 5 WILD'})).toBeTruthy();
   });
 
   it('cancels each own listing on the marketplace it lives on',async()=>{

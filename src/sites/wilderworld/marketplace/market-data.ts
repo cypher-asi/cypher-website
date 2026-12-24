@@ -19,6 +19,8 @@ export type MarketOrder = {
   id: string; targetKey: string; side: 'ask' | 'bid'; price: AtomicMoney;
   maker: string; createdAt: string; expiresAt: string; checkedAt: string;
   status: 'active' | 'cancelled' | 'filled'; provider: string;
+  /** The seller can no longer deliver the item, so the order is shown but never accepted. */
+  unfillable?: boolean;
 };
 export type CompletedTrade = {
   id: string; targetKey: string; price: AtomicMoney; quantity: number;

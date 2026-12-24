@@ -36,8 +36,8 @@ const BOOK_REFRESH_MS = 30_000;
 const unknownContext:TradingContext = {ownership:'unknown',usage:'unknown'};
 const dateLabel = (iso:string) => new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
 const shortAddress = (address:string) => `${address.slice(0,6)}…${address.slice(-4)}`;
-/** Listings on the previous marketplace can only be cancelled, so they never set the price or get bought. */
-const buyableMarket = (snapshot:MarketSnapshot):MarketSnapshot => ({...snapshot,orders:snapshot.orders.filter(order=>!isLegacyListing(order.id))});
+/** Listings on the previous marketplace, or whose item can no longer change hands, can only be cancelled, so they never set the price or get bought. */
+const buyableMarket = (snapshot:MarketSnapshot):MarketSnapshot => ({...snapshot,orders:snapshot.orders.filter(order=>!order.unfillable&&!isLegacyListing(order.id))});
 
 function ListingReview({price}:{price:AtomicMoney}) {
   const quote=marketplaceFeeBreakdown(BigInt(price.amount));
@@ -200,7 +200,7 @@ export default function ProductMarketPanel({productId,variantId,variantName,prev
     <div className={styles.body}>
       <div className={styles.activity}>
         <div className={styles.bookHeader}><span>Asks</span><span>Price</span></div>
-        {asks.length?asks.slice(0,5).map(order=><div key={order.id} className={styles.bookRow}><span title={order.maker}>{shortAddress(order.maker)}{isLegacyListing(order.id)&&<small>Previous marketplace · not for sale here</small>}</span><strong>{formatMoney(order.price)}</strong></div>):<p className={styles.bookEmpty}>{current.status==='live'?'No current asks':'Awaiting live market data'}</p>}
+        {asks.length?asks.slice(0,5).map(order=><div key={order.id} className={styles.bookRow}><span title={order.maker}>{shortAddress(order.maker)}{isLegacyListing(order.id)?<small>Previous marketplace · not for sale here</small>:order.unfillable&&<small>Not available right now</small>}</span><strong>{formatMoney(order.price)}</strong></div>):<p className={styles.bookEmpty}>{current.status==='live'?'No current asks':'Awaiting live market data'}</p>}
       </div>
       <TradeControls key={key} target={target} snapshot={current} context={tradingContext} variantName={variantName} previewPriceCents={previewPriceCents} now={now} listableTokenId={listableTokenId} recentListings={recentListings} onListed={item=>setRecentListings(items=>[...items,item])} onCancelled={id=>setRecentListings(items=>items.filter(item=>item.listingId!==null&&item.listingId!==id))} onTraded={()=>setTradeTick(value=>value+1)}/>
     </div>

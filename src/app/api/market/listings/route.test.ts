@@ -11,6 +11,9 @@ vi.mock('@/lib/indexer', () => ({
   INDEXER_MARKET_LISTINGS_CAP: 200,
 }));
 
+const markUnfillable = vi.hoisted(() => vi.fn());
+vi.mock('@/features/marketplace/fillable', () => ({ markUnfillable }));
+
 import { GET } from './route';
 
 const V1 = '0x0bc542bd66170575a0970e0a27d10946e3f9f41c';
@@ -23,6 +26,7 @@ const read = async () => (await GET(new Request(url))).json();
 describe('GET /api/market/listings', () => {
   beforeEach(() => {
     vi.stubEnv('NFT_MARKETPLACE_ADDRESS', V2);
+    markUnfillable.mockImplementation(async (listings) => listings);
     indexerFetch.mockResolvedValue({
       items: [
         { id: `9369-${V1}-12` },
@@ -38,6 +42,12 @@ describe('GET /api/market/listings', () => {
       { id: `9369-${V1}-12` },
       { id: `9369-${V2.toLowerCase()}-12` },
     ]);
+  });
+
+  it('returns the marks for listings that can no longer be bought', async () => {
+    markUnfillable.mockImplementation(async ([first]) => [{ ...first, unfillable: true }]);
+    expect((await read()).items).toEqual([{ id: `9369-${V1}-12`, unfillable: true }]);
+    expect(markUnfillable).toHaveBeenLastCalledWith(expect.any(Array), V2);
   });
 
   it('is unconfigured when no marketplace is set', async () => {
