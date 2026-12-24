@@ -1,0 +1,11 @@
+{
+  "assetId": "HDWR_052",
+  "frameCount": 72,
+  "framePattern": "%04d.webp",
+  "firstFrame": 0,
+  "lastFrame": 71,
+  "initialFrame": 14,
+  "width": 1440,
+  "height": 930,
+  "transparent": true
+}
