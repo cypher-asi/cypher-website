@@ -17,8 +17,11 @@ const h = vi.hoisted(() => ({
   readContract: vi.fn(),
   waitForReceipt: vi.fn(),
   assertTradeable: vi.fn(),
+  withSingleListing: vi.fn(),
 }));
 vi.mock('./tradeable', () => ({ assertTradeable: h.assertTradeable }));
+// Covered on its own in open-listings.test.ts.
+vi.mock('./open-listings', () => ({ withSingleListing: h.withSingleListing }));
 vi.mock('./custody', () => ({ getCustodialSigner: h.getCustodialSigner, sendCustodialCalls: h.sendCustodialCalls }));
 vi.mock('./wild', () => ({ readWildBalance: h.readWildBalance }));
 vi.mock('thirdweb', () => ({
@@ -53,6 +56,7 @@ async function thrown(fn: () => Promise<unknown>): Promise<MarketplaceError> {
 
 beforeEach(() => {
   h.assertTradeable.mockReset().mockResolvedValue(undefined);
+  h.withSingleListing.mockReset().mockImplementation((_signer, _item, list: () => unknown) => list());
   h.getCustodialSigner.mockReset().mockResolvedValue(SIGNER);
   h.sendCustodialCalls.mockReset().mockResolvedValue('0xTX');
   h.readWildBalance.mockReset().mockResolvedValue(BigInt('5000'));
@@ -149,6 +153,13 @@ describe('executeList', () => {
     const [, calls] = h.sendCustodialCalls.mock.calls[0];
     expect(calls).toHaveLength(2); // setApprovalForAll + list
     expect(calls[0].params).toEqual(['0xMARKET', true]);
+  });
+
+  it('sends nothing when the item is already listed', async () => {
+    h.withSingleListing.mockRejectedValueOnce(new MarketplaceError(409, 'This item is already listed.'));
+    expect((await thrown(() => executeList(IDENTITY, params))).statusCode).toBe(409);
+    expect(h.withSingleListing.mock.calls[0][1]).toEqual({ seller: '0xBUYER', nftContract: '0xNFT', tokenId: BigInt(3) });
+    expect(h.sendCustodialCalls).not.toHaveBeenCalled();
   });
 
   it('still returns the (already-settled) hash with a null listingId when the receipt read fails', async () => {

@@ -26,6 +26,7 @@ import { readWildBalance } from './wild';
 import type { ZeroIdentity } from './auth';
 import { MarketplaceError } from './http';
 import { assertTradeable } from './tradeable';
+import { withSingleListing } from './open-listings';
 import { LEGACY_MARKETPLACE_ADDRESS, sameAddress } from './listing-id';
 
 // The marketplace `Listed` event — `listingId` is the first indexed field, so
@@ -75,8 +76,8 @@ function marketplaceContract(
 }
 
 /**
- * List an NFT for a fixed price: approve the marketplace as operator, then
- * escrow-and-list. Returns the transaction hash.
+ * List an NFT for a fixed price: approve the marketplace as operator, then list. Refuses an
+ * item that is already listed. Returns the transaction hash.
  */
 export async function executeList(
   identity: ZeroIdentity,
@@ -84,6 +85,18 @@ export async function executeList(
 ): Promise<{ transactionHash: string; listingId: string | null }> {
   await assertTradeable(params.nftContract, params.tokenId);
   const signer = await getCustodialSigner(identity);
+  const item = {
+    seller: identity.zeroWalletAddress,
+    nftContract: params.nftContract,
+    tokenId: params.tokenId,
+  };
+  return withSingleListing(signer, item, () => sendListing(signer, params));
+}
+
+async function sendListing(
+  signer: CustodialSigner,
+  params: ListParams,
+): Promise<{ transactionHash: string; listingId: string | null }> {
   const marketplace = marketplaceContract(signer);
   const nft = getContract({
     client: signer.client,
