@@ -18,7 +18,7 @@ export const STORE_SECONDARY_PANELS_ENABLED = false;
  * the simulated panels on STORE_SECONDARY_PANELS_ENABLED. Flip true at go-live,
  * once the editionId indexer is deployed and the executor is wired.
  */
-export const STORE_TRADING_ENABLED = false;
+export const STORE_TRADING_ENABLED = true;
 
 /**
  * Trading for the regular clothing catalogue. While false, only daily drops trade, and
