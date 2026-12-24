@@ -4,6 +4,7 @@ import ProductMarketPanel from './ProductMarketPanel';
 import {WILD_CURRENCY} from './live-market';
 import {marketTargetKey,type MarketReadAdapter,type TradingContext} from './market-data';
 import {buyListing,cancelListing,listItem} from '@/features/marketplace/client';
+import {UnconfirmedTradeError} from '@/features/marketplace/trade-error';
 
 vi.mock('@/features/marketplace/client',()=>({buyListing:vi.fn(async()=>'0xhash'),cancelListing:vi.fn(async()=>'0xhash'),listItem:vi.fn(async()=>({transactionHash:'0xhash',listingId:'9'}))}));
 
@@ -45,7 +46,7 @@ describe('product market panel',()=>{
     const controls=within(screen.getByRole('complementary',{name:'Buy or list this item'}));
     expect(controls.getByText('20 WILD')).toBeTruthy();
     fireEvent.click(screen.getByRole('button',{name:'Buy now'}));
-    await waitFor(()=>expect(screen.getByText('Purchase settled.')).toBeTruthy());
+    await waitFor(()=>expect(screen.getByText('Purchase complete')).toBeTruthy());
     expect(buyListing).toHaveBeenCalledExactlyOnceWith('12',MARKET);
   });
 
@@ -73,7 +74,7 @@ describe('product market panel',()=>{
     expect(screen.queryByRole('button',{name:'List now'})).toBeNull();
     fireEvent.click(screen.getByRole('button',{name:'Review listing'}));
     fireEvent.click(screen.getByRole('button',{name:'List now'}));
-    await waitFor(()=>expect(screen.getByText('Listing created.')).toBeTruthy());
+    await waitFor(()=>expect(screen.getByText('Your item is listed')).toBeTruthy());
     expect(listItem).toHaveBeenCalledExactlyOnceWith({nftContract:identity.contract,tokenId:'935',amount:'1',price:wild(200)});
   });
 
@@ -87,7 +88,7 @@ describe('product market panel',()=>{
     fireEvent.change(screen.getByLabelText(/Your asking price/),{target:{value:'200'}});
     fireEvent.click(screen.getByRole('button',{name:'Review listing'}));
     await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'List now'}));});
-    expect(screen.getByText('Listing created.')).toBeTruthy();
+    expect(screen.getByText('Your item is listed')).toBeTruthy();
     // The indexer still reports token 935 as free, also after leaving this colour and returning.
     expect(screen.getByRole('button',{name:'Review listing'})).toBeDisabled();
     expect(screen.getByText(/already listed this item/)).toBeTruthy();
@@ -117,7 +118,7 @@ describe('product market panel',()=>{
   it('cancels only the viewer\'s own listing',async()=>{
     await show(liveAdapter([{listingId:7,price:30},{listingId:12,price:40,maker:viewer}]),owner,'935');
     fireEvent.click(screen.getByRole('button',{name:/Cancel your listing/}));
-    await waitFor(()=>expect(screen.getByText('Listing cancelled.')).toBeTruthy());
+    await waitFor(()=>expect(screen.getByText('Listing cancelled')).toBeTruthy());
     expect(cancelListing).toHaveBeenCalledExactlyOnceWith('12',MARKET);
     cleanup();
     await show(liveAdapter([{listingId:7,price:30}]),buyer);
@@ -149,10 +150,50 @@ describe('product market panel',()=>{
     expect(screen.getByRole('button',{name:'Cancel your listing · 5 WILD'})).toBeTruthy();
   });
 
+  it('tells the buyer what is happening, then what they got and paid',async()=>{
+    let settle=(_hash:string)=>{};
+    vi.mocked(buyListing).mockImplementationOnce(()=>new Promise(resolve=>{settle=resolve;}));
+    await show(liveAdapter([{listingId:12,price:20}]),buyer);
+    fireEvent.click(screen.getByRole('button',{name:'Buy now'}));
+    expect(screen.getByText('Buying…')).toBeTruthy();
+    expect(screen.queryByRole('button',{name:'Dismiss message'})).toBeNull();
+    await act(async()=>settle('0xhash'));
+    expect(screen.queryByText('Buying…')).toBeNull();
+    expect(screen.getByText('The item is now in your wallet. You paid 20 WILD.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button',{name:'Dismiss message'}));
+    expect(screen.queryByText('Purchase complete')).toBeNull();
+  });
+
+  it('closes a success by itself, but keeps a problem until it is dismissed',async()=>{
+    vi.useFakeTimers();
+    await show(liveAdapter([{listingId:12,price:20}]),buyer);
+    await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'Buy now'}));});
+    expect(screen.getByText('Purchase complete')).toBeTruthy();
+    await act(async()=>{await vi.advanceTimersByTimeAsync(13_000);});
+    expect(screen.queryByText('Purchase complete')).toBeNull();
+    vi.mocked(buyListing).mockRejectedValueOnce(new Error('Already sold.'));
+    await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'Buy now'}));});
+    await act(async()=>{await vi.advanceTimersByTimeAsync(20_000);});
+    expect(screen.getByRole('alert').textContent).toMatch(/Purchase not completed.*Already sold/);
+  });
+
+  it('does not call a purchase failed when its result is unknown',async()=>{
+    vi.mocked(buyListing).mockRejectedValueOnce(new UnconfirmedTradeError());
+    await show(liveAdapter([{listingId:12,price:20}]),buyer);
+    fireEvent.click(screen.getByRole('button',{name:'Buy now'}));
+    await waitFor(()=>expect(screen.getByRole('alert').textContent).toMatch(/not confirmed yet.*may still have gone through/));
+    expect(screen.queryByText('Purchase not completed')).toBeNull();
+  });
+
+  it('says why Buy is unavailable when nothing is for sale',async()=>{
+    await show(liveAdapter([]),buyer);
+    expect(screen.getByText('Nothing for sale right now. Check back later.')).toBeTruthy();
+  });
+
   it('cancels each own listing on the marketplace it lives on',async()=>{
     await show(liveAdapter([{listingId:12,price:5,market:LEGACY,maker:viewer},{listingId:12,price:40,maker:viewer}]),buyer);
     fireEvent.click(screen.getByRole('button',{name:/5 WILD · Previous marketplace/}));
-    await waitFor(()=>expect(screen.getByText('Listing cancelled.')).toBeTruthy());
+    await waitFor(()=>expect(screen.getByText('Listing cancelled')).toBeTruthy());
     expect(cancelListing).toHaveBeenCalledExactlyOnceWith('12',LEGACY);
     fireEvent.click(screen.getByRole('button',{name:'Cancel your listing · 40 WILD'}));
     await waitFor(()=>expect(cancelListing).toHaveBeenLastCalledWith('12',MARKET));

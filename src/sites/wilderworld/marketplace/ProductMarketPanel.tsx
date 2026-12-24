@@ -13,6 +13,8 @@ import { WILD_CURRENCY } from './live-market';
 import styles from './ProductMarketPanel.module.css';
 import { buyListing, cancelListing, listItem } from '@/features/marketplace/client';
 import { isLegacyListing, parseListingId } from '@/features/marketplace/listing-id';
+import { UnconfirmedTradeError } from '@/features/marketplace/trade-error';
+import TradeNotice, {type TradeNoticeContent} from './TradeNotice';
 
 export type ProductMarketPanelProps = {
   productId:string;
@@ -50,7 +52,10 @@ function ListingReview({price}:{price:AtomicMoney}) {
   </div>;
 }
 
-function TradeControls({target,snapshot,context,variantName,previewPriceCents,now,listableTokenId,recentListings,onListed,onCancelled,onTraded}:{target:MarketTarget;snapshot:MarketSnapshot;context:TradingContext;variantName:string;previewPriceCents?:number|null;now:number;listableTokenId?:string|null;recentListings:RecentListing[];onListed:(listing:RecentListing)=>void;onCancelled:(listingId:string)=>void;onTraded:()=>void}) {
+/** What the player is told while a trade runs, and how it ended. */
+type TradeCopy = {pending:string;done:string;doneMessage:string;failed:string};
+
+function TradeControls({target,snapshot,context,variantName,previewPriceCents,now,listableTokenId,recentListings,onListed,onCancelled,onTraded,onNotice}:{target:MarketTarget;snapshot:MarketSnapshot;context:TradingContext;variantName:string;previewPriceCents?:number|null;now:number;listableTokenId?:string|null;recentListings:RecentListing[];onListed:(listing:RecentListing)=>void;onCancelled:(listingId:string)=>void;onTraded:()=>void;onNotice:(notice:TradeNoticeContent)=>void}) {
   const [side,setSide] = useState<'buy'|'list'>('buy');
   const [amount,setAmount] = useState('');
   // The reviewed asking price in WILD wei. Editing the amount clears it, so what is
@@ -58,8 +63,6 @@ function TradeControls({target,snapshot,context,variantName,previewPriceCents,no
   const [price,setPrice] = useState<AtomicMoney|null>(null);
   const [error,setError] = useState('');
   const [submitting,setSubmitting] = useState(false);
-  const [settled,setSettled] = useState<string|null>(null);
-  const [submitError,setSubmitError] = useState('');
   const inputId = useId();
   const buyable = buyableMarket(snapshot);
   const stats = marketStats(buyable,now);
@@ -77,23 +80,40 @@ function TradeControls({target,snapshot,context,variantName,previewPriceCents,no
   const allListed = side==='list'&&gate.canPrepare&&!canList;
   const reasons = allListed?['You have already listed this item. Cancel that listing to change its price.']:gate.reasons;
 
-  async function runTrade(action:()=>Promise<unknown>,success:string,fallback:string) {
+  async function runTrade(action:()=>Promise<unknown>,copy:TradeCopy) {
     if (submitting) return;
-    setSubmitting(true); setSubmitError(''); setSettled(null);
-    try { await action(); setSettled(success); setAmount(''); setPrice(null); onTraded(); }
-    catch (err) { setSubmitError(err instanceof Error ? err.message : fallback); }
+    setSubmitting(true);
+    onNotice({kind:'pending',title:copy.pending,message:'This can take a few seconds. Please keep this page open.'});
+    try {
+      await action();
+      onNotice({kind:'success',title:copy.done,message:copy.doneMessage});
+      setAmount(''); setPrice(null); onTraded();
+    } catch (err) {
+      if (err instanceof UnconfirmedTradeError) {
+        onNotice({kind:'unconfirmed',title:'Result not confirmed yet',message:err.message});
+        onTraded();
+      } else {
+        onNotice({kind:'error',title:copy.failed,message:err instanceof Error&&err.message?err.message:'Please try again.'});
+      }
+    }
     finally { setSubmitting(false); }
   }
   function handleBuy() {
-    if (!buyTarget) return;
-    void runTrade(()=>buyListing(buyTarget.listingId,buyTarget.marketplace),'Purchase settled.','The purchase could not be completed.');
+    if (!buyTarget||!lowest) return;
+    void runTrade(()=>buyListing(buyTarget.listingId,buyTarget.marketplace),{
+      pending:'Buying…',done:'Purchase complete',failed:'Purchase not completed',
+      doneMessage:`The item is now in your wallet. You paid ${formatMoney(lowest.price)}.`,
+    });
   }
   function handleList() {
     if (!identity || !listableTokenId || !price) return;
     void runTrade(async()=>{
       const {listingId}=await listItem({nftContract:identity.contract,tokenId:listableTokenId,amount:'1',price:price.amount});
       onListed({tokenKey:tokenKey(identity.contract,listableTokenId),listingId});
-    },'Listing created.','The listing could not be created.');
+    },{
+      pending:'Listing your item…',done:'Your item is listed',failed:'Item not listed',
+      doneMessage:`The item is for sale at ${formatMoney(price)}. It can take up to a minute to appear here.`,
+    });
   }
   function handleCancel(orderId:string) {
     const listing=parseListingId(orderId);
@@ -101,7 +121,10 @@ function TradeControls({target,snapshot,context,variantName,previewPriceCents,no
     void runTrade(async()=>{
       await cancelListing(listing.listingId,listing.marketplace);
       if (!isLegacyListing(orderId)) onCancelled(listing.listingId);
-    },'Listing cancelled.','The listing could not be cancelled.');
+    },{
+      pending:'Cancelling your listing…',done:'Listing cancelled',failed:'Listing not cancelled',
+      doneMessage:`The item is no longer for sale. It can take up to a minute to disappear here.`,
+    });
   }
   function reviewListing(event:React.FormEvent) {
     event.preventDefault();
@@ -109,7 +132,7 @@ function TradeControls({target,snapshot,context,variantName,previewPriceCents,no
     catch(err){setPrice(null);setError(err instanceof Error?err.message:'Check the amount.');}
   }
   function choose(value:'buy'|'list') {
-    setSide(value);setAmount('');setPrice(null);setError('');setSubmitError('');setSettled(null);
+    setSide(value);setAmount('');setPrice(null);setError('');
   }
 
   return <aside className={styles.trade} aria-label="Buy or list this item">
@@ -130,8 +153,7 @@ function TradeControls({target,snapshot,context,variantName,previewPriceCents,no
             ?<><ListingReview price={price}/><button type="button" className={styles.tradeAction} disabled={submitting||!canList} onClick={handleList}>{submitting?'Confirming…':'List now'}<ArrowUpRight size={16}/></button></>
             :<button type="submit" className={styles.saveDraft} disabled={submitting||!canList}>Review listing</button>}
         </form>}
-      {settled&&<p className={styles.actionNote} role="status">{settled}</p>}
-      {submitError&&<p className={styles.formError} role="alert">{submitError}</p>}
+      {side==='buy'&&snapshot.status==='live'&&!lowest&&<p className={styles.actionNote}>Nothing for sale right now. Check back later.</p>}
       {myAsks.map(ask=><button key={ask.id} type="button" className={styles.draftAction} disabled={submitting} onClick={()=>handleCancel(ask.id)}>{submitting?'Confirming…':`Cancel your listing · ${formatMoney(ask.price)}${isLegacyListing(ask.id)?' · Previous marketplace':''}`}<ArrowUpRight size={16}/></button>)}
       <p className={styles.actionNote}>1% seller marketplace fee · No buyer marketplace fee.</p>
       {reasons.length>0&&<details className={styles.requirements}><summary>Before you can trade</summary><ul>{reasons.map(reason=><li key={reason}>{reason}</li>)}</ul></details>}
@@ -151,6 +173,7 @@ export default function ProductMarketPanel({productId,variantId,variantName,prev
   const [tradeTick,setTradeTick] = useState(0);
   // Held here, not in the controls, so it survives switching to another colour and back.
   const [recentListings,setRecentListings] = useState<RecentListing[]>([]);
+  const [notice,setNotice] = useState<TradeNoticeContent|null>(null);
   const contextStale = useRef(onContextStale);
   useEffect(()=>{contextStale.current=onContextStale;},[onContextStale]);
   // Clear stale data only when the target or adapter changes — not on a post-trade
@@ -202,7 +225,8 @@ export default function ProductMarketPanel({productId,variantId,variantName,prev
         <div className={styles.bookHeader}><span>Asks</span><span>Price</span></div>
         {asks.length?asks.slice(0,5).map(order=><div key={order.id} className={styles.bookRow}><span title={order.maker}>{shortAddress(order.maker)}{isLegacyListing(order.id)?<small>Previous marketplace · not for sale here</small>:order.unfillable&&<small>Not available right now</small>}</span><strong>{formatMoney(order.price)}</strong></div>):<p className={styles.bookEmpty}>{current.status==='live'?'No current asks':'Awaiting live market data'}</p>}
       </div>
-      <TradeControls key={key} target={target} snapshot={current} context={tradingContext} variantName={variantName} previewPriceCents={previewPriceCents} now={now} listableTokenId={listableTokenId} recentListings={recentListings} onListed={item=>setRecentListings(items=>[...items,item])} onCancelled={id=>setRecentListings(items=>items.filter(item=>item.listingId!==null&&item.listingId!==id))} onTraded={()=>setTradeTick(value=>value+1)}/>
+      <TradeControls key={key} target={target} snapshot={current} context={tradingContext} variantName={variantName} previewPriceCents={previewPriceCents} now={now} listableTokenId={listableTokenId} recentListings={recentListings} onListed={item=>setRecentListings(items=>[...items,item])} onCancelled={id=>setRecentListings(items=>items.filter(item=>item.listingId!==null&&item.listingId!==id))} onTraded={()=>setTradeTick(value=>value+1)} onNotice={setNotice}/>
     </div>
+    <TradeNotice notice={notice} onDismiss={()=>setNotice(null)}/>
   </section>;
 }

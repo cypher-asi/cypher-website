@@ -1,8 +1,31 @@
+import { UnconfirmedTradeError } from './trade-error';
+
 /**
  * Client-side calls to our marketplace trade routes (same-origin, so the session
  * cookie is sent automatically). Each resolves only after the tx is mined — a
- * returned hash is a settled trade — or throws with a user-facing message.
+ * returned hash is a settled trade — or throws with a user-facing message: the server's
+ * reason when it refused, or {@link UnconfirmedTradeError} when the result is unknown.
  */
+async function post<T>(path: string, body: unknown, fallback: string): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new UnconfirmedTradeError();
+  }
+  if (res.status >= 500) throw new UnconfirmedTradeError();
+  if (!res.ok) throw new Error(await errorMessage(res, fallback));
+  try {
+    return (await res.json()) as T;
+  } catch {
+    throw new UnconfirmedTradeError();
+  }
+}
+
 async function errorMessage(res: Response, fallback: string): Promise<string> {
   try {
     const data = (await res.json()) as { error?: string };
@@ -18,14 +41,8 @@ async function execute(
   marketplace: string | undefined,
   fallback: string,
 ): Promise<string> {
-  const res = await fetch(path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ listingId, marketplace }),
-  });
-  if (!res.ok) throw new Error(await errorMessage(res, fallback));
-  const data = (await res.json()) as { transactionHash?: string };
-  if (!data.transactionHash) throw new Error(fallback);
+  const data = await post<{ transactionHash?: string }>(path, { listingId, marketplace }, fallback);
+  if (!data.transactionHash) throw new UnconfirmedTradeError();
   return data.transactionHash;
 }
 
@@ -55,13 +72,11 @@ export async function listItem(params: {
   price: string;
 }): Promise<{ transactionHash: string; listingId: string | null }> {
   const fallback = 'The listing could not be created';
-  const res = await fetch('/api/marketplace/list', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(params),
-  });
-  if (!res.ok) throw new Error(await errorMessage(res, fallback));
-  const data = (await res.json()) as { transactionHash?: string; listingId?: string | null };
-  if (!data.transactionHash) throw new Error(fallback);
+  const data = await post<{ transactionHash?: string; listingId?: string | null }>(
+    '/api/marketplace/list',
+    params,
+    fallback,
+  );
+  if (!data.transactionHash) throw new UnconfirmedTradeError();
   return { transactionHash: data.transactionHash, listingId: data.listingId ?? null };
 }
