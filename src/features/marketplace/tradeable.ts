@@ -15,7 +15,7 @@ import { getReadContext } from './custody';
 import { MarketplaceError } from './http';
 import { sameAddress } from './listing-id';
 
-const CLOTHING_ADDRESS = '0xaE4DF382b85CC8C6585F3701B0334B52845aF393';
+export const CLOTHING_ADDRESS = '0xaE4DF382b85CC8C6585F3701B0334B52845aF393';
 const TOKEN_EDITION_METHOD = 'function tokenEdition(uint256 tokenId) view returns (bytes32)';
 
 /** Throw unless this token is one players may trade right now. */

@@ -223,6 +223,8 @@ export type MarketplaceListing = {
       attributes?: IndexerAttribute[] | null;
     } | null;
   } | null;
+  /** Added by our listings route, not the indexer: the item can no longer change hands. */
+  unfillable?: boolean;
 };
 
 export type MarketplaceListingsResponse = {

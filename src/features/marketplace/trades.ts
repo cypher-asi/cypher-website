@@ -27,6 +27,7 @@ import type { ZeroIdentity } from './auth';
 import { MarketplaceError } from './http';
 import { assertTradeable } from './tradeable';
 import { withSingleListing } from './open-listings';
+import { isFillable } from './fillable';
 import { LEGACY_MARKETPLACE_ADDRESS, sameAddress } from './listing-id';
 
 // The marketplace `Listed` event — `listingId` is the first indexed field, so
@@ -164,6 +165,20 @@ export async function executeBuy(
   // listing only burns the marketplace fee, so reject it server-side too.
   if (seller.toLowerCase() === identity.zeroWalletAddress.toLowerCase()) {
     throw new MarketplaceError(400, 'You cannot buy your own listing — cancel it instead.');
+  }
+
+  // The item may have been moved or equipped since the page loaded. If this check itself
+  // fails, let the purchase decide: it reverts as a whole, so no WILD can be lost.
+  const fillable = await isFillable(signer, signer.config.marketplaceAddress, {
+    seller,
+    nftContract,
+    tokenId,
+  }).catch(() => true);
+  if (!fillable) {
+    throw new MarketplaceError(
+      409,
+      'The seller can no longer deliver this item. Refresh to see the next listing.',
+    );
   }
 
   // Pre-flight the WILD balance so an underfunded buy fails with a clear message

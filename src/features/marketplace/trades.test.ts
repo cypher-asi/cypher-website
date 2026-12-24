@@ -18,10 +18,12 @@ const h = vi.hoisted(() => ({
   waitForReceipt: vi.fn(),
   assertTradeable: vi.fn(),
   withSingleListing: vi.fn(),
+  isFillable: vi.fn(),
 }));
 vi.mock('./tradeable', () => ({ assertTradeable: h.assertTradeable }));
 // Covered on its own in open-listings.test.ts.
 vi.mock('./open-listings', () => ({ withSingleListing: h.withSingleListing }));
+vi.mock('./fillable', () => ({ isFillable: h.isFillable }));
 vi.mock('./custody', () => ({ getCustodialSigner: h.getCustodialSigner, sendCustodialCalls: h.sendCustodialCalls }));
 vi.mock('./wild', () => ({ readWildBalance: h.readWildBalance }));
 vi.mock('thirdweb', () => ({
@@ -57,6 +59,7 @@ async function thrown(fn: () => Promise<unknown>): Promise<MarketplaceError> {
 beforeEach(() => {
   h.assertTradeable.mockReset().mockResolvedValue(undefined);
   h.withSingleListing.mockReset().mockImplementation((_signer, _item, list: () => unknown) => list());
+  h.isFillable.mockReset().mockResolvedValue(true);
   h.getCustodialSigner.mockReset().mockResolvedValue(SIGNER);
   h.sendCustodialCalls.mockReset().mockResolvedValue('0xTX');
   h.readWildBalance.mockReset().mockResolvedValue(BigInt('5000'));
@@ -92,6 +95,17 @@ describe('executeBuy', () => {
     const err = await thrown(() => executeBuy(IDENTITY, BigInt(7)));
     expect(err.statusCode).toBe(409);
     expect(h.sendCustodialCalls).not.toHaveBeenCalled();
+  });
+
+  it('refuses a listing the seller can no longer deliver, and sends nothing', async () => {
+    h.isFillable.mockResolvedValueOnce(false);
+    expect((await thrown(() => executeBuy(IDENTITY, BigInt(7)))).statusCode).toBe(409);
+    expect(h.sendCustodialCalls).not.toHaveBeenCalled();
+  });
+
+  it('still buys when that check cannot be made', async () => {
+    h.isFillable.mockRejectedValueOnce(new Error('rpc down'));
+    await expect(executeBuy(IDENTITY, BigInt(7))).resolves.toBe('0xTX');
   });
 
   it('refuses to buy your own listing with 400', async () => {

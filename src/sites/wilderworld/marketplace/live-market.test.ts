@@ -91,6 +91,12 @@ describe('listingsToSnapshot', () => {
     expect(() => validateSnapshot(snap, target, nowMs)).not.toThrow();
   });
 
+  it('carries the mark of a listing that can no longer be bought', () => {
+    const { orders } = listingsToSnapshot(target, [listing({ unfillable: true })], now);
+    expect(orders[0].unfillable).toBe(true);
+    expect(listingsToSnapshot(target, [listing()], now).orders[0]).not.toHaveProperty('unfillable');
+  });
+
   it('dedupes a listing id that appears twice', () => {
     const snap = listingsToSnapshot(target, [listing({ id: 'dup' }), listing({ id: 'dup' })], now);
     expect(snap.orders).toHaveLength(1);
